@@ -107,7 +107,7 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   await page.route(/^https:\/\/script\.google\.com\//, async r => {
     const u = r.request().url();
     if (u.includes('AKfycbwzgjuZ_')) { prod.push(u); return r.abort(); }
-    if (r.request().method() === 'POST') { { let b = {}; try { b = JSON.parse(r.request().postData()); } catch (e) {} if (b.kind === 'aki.hold') holds.push(b); } return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"memo":true}' }); }
+    if (r.request().method() === 'POST') { { let b = {}; try { b = JSON.parse(r.request().postData()); } catch (e) {} if (b.kind === 'aki.hold') holds.push(b); } return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"memo":true,"jobId":"C999-K-0001"}' }); }
     const q = new URL(u).searchParams; asked.push(Object.fromEntries(q));
     if (!q.get('callback')) return r.fulfill({ status: 200, body: '{}' });
     const out = { ok: true, areaLabel: '神奈川県横浜市緑区', slots: [{ date: '2027-01-06', windowNo: 1, label: '①8:00〜9:00', status: '×' }, { date: '2027-01-06', windowNo: 2, label: '②12:00〜14:00', status: '○' }, { date: '2027-01-06', windowNo: 3, label: '③15:00〜18:00', status: '×' }], note: 'C999 の答え' };
@@ -135,6 +135,7 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   await page.getByRole('button', { name: 'この内容で予約する' }).click();
   await page.getByText('ご予約を受け付けました。').waitFor();
   assert.equal(holds.length, 1);
+  assert.match(await page.locator('#doneMsg').innerText(), /C999-K-0001/, '完了画面には C999-K の番号');
   assert.equal(holds[0].kind, 'aki.hold');
   const h0 = Object.assign({}, holds[0]); delete h0.testName;
   assert.equal(JSON.stringify(h0).match(/テスト|0000000000|example\.com/), null, '席取りメモに電話・メール・住所を入れない（お名前は試験用の testName だけ）');

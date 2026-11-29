@@ -695,6 +695,27 @@
   }
   function akiMark() { return '【空きから選択】' + aki.picked.date + ' ' + aki.picked.label.replace(/\s+/g, '') + ' ' + aki.areaLabel.replace(/\s+/g, '') + ' ' + aki.memoId; }
   // 送る直前：席取りメモ（日付・枠・郵便番号・台数だけ）。たった今ほかの方が取っていたら止めて選びなおしてもらう
+  // 11/29 テストのあと：通信の失敗・返事が読めない・受付番号（C999-K-…）が返らない・混み合い（busy）の時は、
+  //   「受け付けた」として先に進まない。少しあけて自動で1回だけ送り直し、それでもだめなら案内を出して送信ボタンを戻す。
+  //   送り直しは同じ席取りメモ番号（memoId）で送るので、1回目が届いていても二重にはならない（デスクは同じ受付番号を返す）。
+  var AKI_FAIL_MSG = '申し訳ございません。ただいま仮押さえができませんでした。1分ほどおいて、もう一度お試しいただけますでしょうか';
+  var AKI_RETRY_WAIT = { fail: [2000, 4000], busy: [2000, 5000] };
+  function akiWait(range) { var ms = range[0] + Math.floor(Math.random() * (range[1] - range[0] + 1)); return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  function akiHoldOnce(body) {
+    return akiPost(body).then(function (t) {
+      var j = null; try { j = JSON.parse(t); } catch (_) {}
+      return j && typeof j === 'object' ? j : { ok: false, error: 'unreadable' };
+    }, function () { return { ok: false, error: 'network' }; });
+  }
+  // デスク（C999 のテスト）が仮押さえ行を作れた時だけ「受け付けた」
+  function akiHoldDone(j) { return !!(j && j.ok && /^C999-K/.test(String(j.jobId || ''))); }
+  function akiHoldRetryKind(j) {
+    if (akiHoldDone(j)) return '';
+    if (j && j.error === 'busy') return 'busy';
+    if (!j || j.ok || /^(network|unreadable)$/.test(j.error || '')) return 'fail';   // 通信の失敗・読めない・番号なし
+    return '';
+  }
+  function akiFail(msg) { var e = new Error(msg || AKI_FAIL_MSG); e.akiMsg = true; return e; }
   function akiBeforeSend(data) {
     if (!akiUsingTable() || !aki.picked) return Promise.resolve();
     var c = akiCounts(), pk = aki.picked;
@@ -702,12 +723,22 @@
     var body = { kind: 'aki.hold', memoId: aki.memoId, zip: aki.zip, date: pk.date, slotNo: pk.windowNo, units: c.units, auto: c.auto, tenkase: c.tenkase, amount: total() };
     // テスト版だけ：試験用のデスク（C999）の仮押さえ行に、入れたお名前だけを渡す（電話・メール・住所は渡さない）。本番のページには入らない部分
     if (data && data.name) body.testName = String(data.name).slice(0, 20);
-    return akiPost(body)
-      .then(function (t) { var j; try { j = JSON.parse(t); } catch (_) { j = { ok: true }; } return j; }, function () { return { ok: true }; })
+    aki.lastJobId = '';
+    return akiHoldOnce(body)
       .then(function (j) {
-        if (j.ok) { if (j.jobId) aki.lastJobId = String(j.jobId); return; }
-        if (j.error === 'taken') { aki.picks.shift(); aki.picked = aki.picks[0] || null; aki.slots = null; aki.zip = ''; akiLoad(); $('akiBox').scrollIntoView({ block: 'center' }); }
-        throw new Error(j.message || '選んだ日時を受け付けられませんでした');
+        var kind = akiHoldRetryKind(j);
+        if (!kind) return j;
+        return akiWait(AKI_RETRY_WAIT[kind]).then(function () { return akiHoldOnce(body); });   // 自動で1回だけ送り直す
+      })
+      .then(function (j) {
+        if (akiHoldDone(j)) { aki.lastJobId = String(j.jobId); return; }
+        if (j && j.error === 'taken') {
+          aki.picks.shift(); aki.picked = aki.picks[0] || null; aki.slots = null; aki.zip = ''; akiLoad(); $('akiBox').scrollIntoView({ block: 'center' });
+          throw akiFail(j.message || '選んだ日時を受け付けられませんでした');
+        }
+        // 郵便番号の誤りなど、お客様が直せるものはデスクの案内を出す。それ以外（通信・混み合い・番号なし・上限）は同じ案内
+        if (j && /^(bad_zip|off)$/.test(j.error || '') && j.message) throw akiFail(j.message);
+        throw akiFail(AKI_FAIL_MSG);
       });
   }
 
@@ -989,7 +1020,7 @@
         window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
       })
       .catch(function (err) {
-        $('formMsg').textContent = '送信できませんでした。☎080-4177-2272 までご連絡ください。（' + err.message + '）';
+        $('formMsg').textContent = err && err.akiMsg ? err.message : '送信できませんでした。☎080-4177-2272 までご連絡ください。（' + err.message + '）';
         $('formMsg').hidden = false;
         btn.disabled = false; btn.textContent = 'この内容で予約する';
       });
