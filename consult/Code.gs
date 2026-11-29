@@ -19,7 +19,7 @@ const TABS = {
   karte: ["カルテ", ["sid", "人id", "お名前", "実施日", "信号", "カルテ", "作成日時"]],
   reports: ["レポート", ["rid", "人id", "お名前", "回数", "作成日時", "状態", "レポート(JSON)", "承認日時", "成長を実感(0-10)", "送信日時", "送信先"]]
 };
-const REPORT_URL = "https://miumiumiu4.github.io/arigatou-booking/consult/report.html?r=";
+const REPORT_URL = "https://arigatou-booking.pages.dev/consult/report.html?r=";
 const FIRST_PEOPLE = [["mukai", "向井さん", "向井"], ["matsumoto", "松本さん", "松本"], ["akimoto", "秋元さん", "秋元"]];
 
 function ss_() { return SpreadsheetApp.openById(SHEET_ID); }

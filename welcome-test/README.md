@@ -3,7 +3,7 @@
 本番の予約ページ `welcome/` と見た目も動きも同じで、**送り先だけ**を本番から外した版。
 本番の予約台帳（読者限定キャンペーン予約管理の予約タブ）にテストデータを入れずに、通しで試すためのもの。
 
-公開後の URL：`https://miumiumiu4.github.io/arigatou-booking/welcome-test/`
+公開後の URL：`https://arigatou-booking.pages.dev/welcome-test/`
 
 ## 本番と違うところ（これ以外は同じ）
 
