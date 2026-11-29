@@ -48,6 +48,8 @@
   .msg.ng{display:block;background:#fbe9e2;color:var(--warn)}
   .price-note{font-size:13px;color:var(--muted)}
   footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
+  .legal{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:12px 0 0;font-size:13px;color:var(--muted)}
+  .legal a{color:var(--muted)}
   .dateblk{background:#fff7f5;border-radius:10px;padding:4px 14px 12px;margin-top:12px}
   .dateblk .dt{max-width:220px}
   .req{background:#e03131;color:#fff!important;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700}
@@ -161,10 +163,13 @@
     <input type="hidden" name="src" value="lp">
     <button class="btn" id="submit" type="submit">この内容で予約する</button>
     <p class="price-note" style="margin-top:10px">送信後、確認メールをお送りします。作業日はご予約から5営業日以内に担当者よりご連絡し確定します。ご希望日での対応が難しい場合は、1〜2日以内に日程再調整のご連絡をいたします。</p>
+    <nav class="legal" aria-label="ご予約にあたっての決まり"><a href="https://arigatouosouji.com/privacy-policy/" target="_blank" rel="noopener">プライバシーポリシー</a><a href="https://arigatouosouji.com/dealings/" target="_blank" rel="noopener">特定商取引法に基づく表記</a><span>利用規約（準備中）</span></nav>
     <div id="msg" class="msg"></div>
   </form>
 
-  <footer>ありがとうエアコンお掃除専門店 ☎ 080-4177-2272<br>© エイムポイント合同会社</footer>
+  <footer>ありがとうエアコンお掃除専門店 ☎ 080-4177-2272<br>© エイムポイント合同会社
+    <nav class="legal" aria-label="ご予約にあたっての決まり"><a href="https://arigatouosouji.com/privacy-policy/" target="_blank" rel="noopener">プライバシーポリシー</a><a href="https://arigatouosouji.com/dealings/" target="_blank" rel="noopener">特定商取引法に基づく表記</a><span>利用規約（準備中）</span></nav>
+  </footer>
 </div>
 <script>
 const CONFIG = {
