@@ -12,10 +12,10 @@ const C999 = 'https://script.google.com/macros/s/TESTC999xyz/exec';
 const FAIL = /申し訳ございません。ただいま仮押さえができませんでした。1分ほどおいて、もう一度お試しいただけますでしょうか/;
 const AVAIL = { ok: true, areaLabel: '神奈川県横浜市緑区', slots: [{ date: '2027-01-06', windowNo: 2, label: '②12:00〜14:00', status: '○' }], note: 'C999 の答え' };
 
-async function scene(browser, name, answers) {
+async function scene(browser, name, answers, opt = {}) {
   const ctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
   const page = await ctx.newPage();
-  const errs = [], holds = [], prod = [];
+  const errs = [], holds = [], prod = []; let gets = 0;
   page.on('pageerror', e => errs.push(e.message));
   await page.route(/zipcloud\.ibsnet\.co\.jp/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: new URL(r.request().url()).searchParams.get('callback') + '({"status":200,"results":[]});' }));
   await page.route(/^https:\/\/script\.google\.com\//, async r => {
@@ -30,6 +30,7 @@ async function scene(browser, name, answers) {
       return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(a) });
     }
     const q = new URL(u).searchParams;
+    if (q.get('action') === 'availability') gets++;
     if (!q.get('callback')) return r.fulfill({ status: 200, body: '{}' });
     return r.fulfill({ status: 200, contentType: 'text/javascript', body: q.get('callback') + '(' + JSON.stringify(AVAIL) + ');' });
   });
@@ -40,14 +41,14 @@ async function scene(browser, name, answers) {
   await page.getByRole('button', { name: 'エアコン台数（壁掛け）を増やす' }).click();
   await page.fill('#f_name', 'テスト'); await page.fill('#f_kana', 'てすと');
   await page.fill('#f_phone', '0000000000'); await page.fill('#f_email', 'test@example.com');
-  await page.selectOption('#f_area', '神奈川');
+  if (!opt.skipArea) await page.selectOption('#f_area', '神奈川');
   await page.fill('#f_zip', '2260027');
   await page.locator('.akitbl').waitFor();
   await page.locator('.akio').first().click();
   await page.fill('#f_address', 'テスト'); await page.check('input[name=housing][value="戸建て"]'); await page.check('input[name=pet][value="なし"]');
   const btn = page.getByRole('button', { name: 'この内容で予約する' });
   await btn.click();
-  return { page, ctx, holds, errs, prod, btn };
+  return { page, ctx, holds, errs, prod, btn, gets: () => gets };
 }
 
 async function expectFail(browser, name, answers) {
@@ -79,6 +80,18 @@ async function expectFail(browser, name, answers) {
   assert.deepEqual(s.errs, []); assert.equal(s.prod.length, 0);
   await s.ctx.close();
   console.log('ok busy のあと送り直しで番号が返れば完了画面（C999-K-0042）');
+  // 送れたら：表をデスクに聞き直す（前の表を使い回さない）
+  assert.ok(s.gets() >= 2, '送れたあと、表をデスクに聞き直す（availability ' + s.gets() + ' 回）');
+  // 11/30：入力の確かめの案内は、その欄を直したら消える
+  {
+    const m = await scene(browser, '案内', [{ ok: true, memo: true, jobId: 'C999-K-0043' }], { skipArea: true });
+    await m.page.locator('#formMsg').filter({ hasText: 'エリアを入力してください。' }).waitFor();
+    await m.page.selectOption('#f_area', '神奈川');
+    await m.page.waitForFunction(() => document.getElementById('formMsg').hidden);
+    assert.equal(m.holds.length, 0, '案内が出た時は送っていない');
+    await m.ctx.close();
+    console.log('ok エリアを選び直すと「エリアを入力してください。」が消える');
+  }
   // 上限（daily_max）は送り直さずに案内（2回目を待たない）
   const d = await scene(browser, '上限', [{ ok: false, error: 'daily_max', message: '本日の受付数がいっぱいになりました' }]);
   await d.page.locator('#formMsg').filter({ hasText: FAIL }).waitFor({ timeout: 15000 });

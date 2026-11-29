@@ -5,14 +5,23 @@
   // 名前・電話・メール・住所は、デスクの窓口へ送らない（予約そのものは今までどおりの送り先へ）。
   // C999 で試す時は、config.json に書かずに、ページの URL の後ろに ?aki=<C999 のウェブアプリの URL> を付けて開く
   //   （ウェブアプリの番号をリポジトリに残さないため。本番の予約の受け口の番号は受け付けない）
+  //   11/30：開いたらアドレスから ?aki= を外す（見えたまま共有されないように）。読み込み直しでも同じデスクにつながるよう、このタブの間だけ覚える
   var AKI_URL = __AKI_URL__ || (function () {
+    var ok = function (q) { return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(q) && !__AKI_PROD_RE__.test(q); };
     try {
-      var q = new URLSearchParams(location.search).get('aki') || '';
-      if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(q) || __AKI_PROD_RE__.test(q)) return '';
-      return q;
+      var sp = new URLSearchParams(location.search), q = sp.get('aki') || '';
+      if (sp.has('aki')) {
+        sp.delete('aki');
+        try { history.replaceState(null, '', location.pathname + (sp.toString() ? '?' + sp.toString() : '') + location.hash); } catch (_) {}
+        if (ok(q)) { try { sessionStorage.setItem('akiUrl', q); } catch (_) {} return q; }
+        try { sessionStorage.removeItem('akiUrl'); } catch (_) {}
+        return '';
+      }
+      var saved = ''; try { saved = sessionStorage.getItem('akiUrl') || ''; } catch (_) {}
+      return ok(saved) ? saved : '';
     } catch (e) { return ''; }
   })();
-  var aki = { zip: '', need: 0, slots: null, areaLabel: '', page: 0, picked: null, picks: [], manual: false, loading: false, msg: '', seq: 0, memoId: '', demoTaken: {} };
+  var aki = { zip: '', need: 0, slots: null, areaLabel: '', page: 0, picked: null, picks: [], manual: false, loading: false, msg: '', seq: 0, memoId: '', demoTaken: {}, lastCheck: '' };
   var AKI_DEMO_LABELS = ['①8:00〜9:00', '②12:00〜14:00', '③15:00〜18:00'];
   var AKI_DOW = '日月火水木金土';
   function akiZipNow() { var z = ($('f_zip').value || '').replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/\D/g, ''); return z.length === 7 ? z : ''; }
@@ -155,6 +164,15 @@
       else if (b.dataset.aki === 'back') aki.manual = false;
     akiRender();
   });
+  // 11/30：入力の確かめの案内（「エリアを入力してください。」など）は、その欄を直したら消す・次の案内に変える。仮押さえの案内などは消さない
+  function akiRecheckMsg() {
+    var m = $('formMsg'); if (!m || m.hidden || !aki.lastCheck || m.textContent !== aki.lastCheck) return;
+    var bad = formError();
+    if (!bad) { m.hidden = true; aki.lastCheck = ''; }
+    else if (bad.text !== m.textContent) { m.textContent = bad.text; aki.lastCheck = bad.text; }
+  }
+  $('form').addEventListener('change', akiRecheckMsg);
+  $('form').addEventListener('input', akiRecheckMsg);
   var akiTimer = null;
   function akiSoon() { clearTimeout(akiTimer); akiTimer = setTimeout(akiLoad, 400); }
   $('f_zip').addEventListener('input', akiSoon);
@@ -195,6 +213,11 @@
     if (!j || j.ok || /^(network|unreadable)$/.test(j.error || '')) return 'fail';   // 通信の失敗・読めない・番号なし
     return '';
   }
+  // 11/30：送れたら、選んだ印と席取りメモ番号を消し、次に表を出す時はデスクに聞き直す（前に読んだ表を使い回さない）
+  function akiAfterSent() {
+    aki.picks = []; aki.picked = null; aki.memoId = ''; aki.slots = null; aki.zip = ''; aki.key = '';
+    setTimeout(akiLoad, 0);
+  }
   function akiFail(msg) { var e = new Error(msg || AKI_FAIL_MSG); e.akiMsg = true; return e; }
   function akiBeforeSend(data) {
     if (!akiUsingTable() || !aki.picked) return Promise.resolve();
@@ -211,7 +234,7 @@
         return akiWait(AKI_RETRY_WAIT[kind]).then(function () { return akiHoldOnce(body); });   // 自動で1回だけ送り直す
       })
       .then(function (j) {
-        if (akiHoldDone(j)) { aki.lastJobId = String(j.jobId); return; }
+        if (akiHoldDone(j)) { aki.lastJobId = String(j.jobId); akiAfterSent(); return; }
         if (j && j.error === 'taken') {
           aki.picks.shift(); aki.picked = aki.picks[0] || null; aki.slots = null; aki.zip = ''; akiLoad(); $('akiBox').scrollIntoView({ block: 'center' });
           throw akiFail(j.message || '選んだ日時を受け付けられませんでした');
