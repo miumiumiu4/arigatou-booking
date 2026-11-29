@@ -169,8 +169,12 @@ function doGet(e) {
   const p = e.parameter || {};
   if (p.action === "ping") return json_({ ok: true, ready: !!props_().getProperty("LINK_SECRET") });
   if (p.action === "my") return json_(myData_(p.id, p.k));
-  // 2026-11-02 オーナー決定：集計の読み取りは合言葉なし（kekka.html のURLは外に載せない前提）。テスト送信だけは合言葉が要る
-  if (p.action === "testmorning") { const key = readKey_(); if (!key || (p.key || "") !== key) return json_({ ok: false, error: "合言葉が違います" }); return json_(testMorning_(p.id)); }
+  // 2026-11-30 オーナー依頼「MUSEから直して」：集計の読み取りに合言葉を戻す（11/2 に外していた）。
+  // このリポジトリは公開で、受け口のURLも config.json に載っているため、合言葉なしだと誰でも参加者の名前・メールを読めてしまう。
+  // 合言葉は「スクリプト プロパティ」の READ_KEY（setup で発行、自分宛てのメールで届く）。ping と my（個人の鍵つき）だけは合言葉なしで通す
+  const key = readKey_();
+  if (!key || (p.key || "") !== key) return json_({ ok: false, error: "合言葉が違います" });
+  if (p.action === "testmorning") return json_(testMorning_(p.id));
   const name = p.type === "master" ? MASTER : (SHEETS[p.type] || SHEET);
   const v = sheet_(name).getDataRange().getValues();
   const keys = v[0].map(l => keyOfLabel_(String(l)));
