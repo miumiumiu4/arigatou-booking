@@ -5,7 +5,7 @@
 // 質問が増えても、知らない項目は自動で右端に列が足されるので、このスクリプトの貼り直しは不要です。
 // 合言葉（READ_KEY）と個人リンクの鍵は「スクリプト プロパティ」に入る。このファイル（公開リポジトリ）には書かない。
 
-const SITE = "https://miumiumiu4.github.io/arigatou-booking/muse/";
+const SITE = "https://arigatou-booking.pages.dev/muse/";
 const SHEETS = { survey: "回答", pre: "参加前", apply: "申込", katsuyo: "事前活用" };
 // 2026-11-10 オーナー決定（arigatou #43 1B）：実践編第2回の事前アンケート（活用設計専用）。
 // 11/2 に廃止した参加前アンケート（診断）とは別物：参加者IDの発行・診断メール・物差しはしない。シート「事前活用」に入れるだけ
