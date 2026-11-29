@@ -13,8 +13,13 @@ const COLS = [
   ["t_clarity","講師:説明のわかりやすさ(1-5)"],["t_support","講師:質問・サポート(1-5)"],["t_mood","講師:雰囲気・話しやすさ(1-5)"],
   ["kana","ふりがな"],["phone","電話番号"],["role","今のお仕事・立場"],["pc","パソコン"],["claude","Claudeの利用"],["course","希望コース・日程"],["motive","受講したい理由"],["source","知ったきっかけ"],["page","申込ページ"]
 ];
-// 集計ページで回答を読むための合言葉（公開リポジトリには本物を書かず、ここで書き換える）
-const READ_KEY = "ここに合言葉を入れる";
+// 集計ページで回答を読むための合言葉は、スクリプト プロパティ READ_KEY に置く（consult/Code.gs の ADMIN_KEY と同じ形）。
+// コードには書かない（このリポジトリは公開）。READ_KEY が空・未設定のあいだは、だれにも回答を読ませない。
+// 設定：Apps Script の「プロジェクトの設定 → スクリプト プロパティ」で READ_KEY に合言葉を入れる。
+function canRead_(key) {
+  const k = PropertiesService.getScriptProperties().getProperty("READ_KEY") || "";
+  return !!k && String(key || "") === k;
+}
 
 function sheet_(name) {
   name = name || SHEET;
@@ -56,7 +61,7 @@ function doPost(e) {
   } finally { lock.releaseLock(); }
 }
 function doGet(e) {
-  if ((e.parameter.key || "") !== READ_KEY) return json_({ ok: false, error: "合言葉が違います" });
+  if (!canRead_(e.parameter.key)) return json_({ ok: false, error: "合言葉が違います" });
   const v = sheet_(SHEETS[e.parameter.type] || SHEET).getDataRange().getValues();
   const keys = v[0].map(l => keyOfLabel_(String(l)));
   const rows = v.slice(1).map(r => {
