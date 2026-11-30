@@ -203,6 +203,8 @@
     var body = { kind: 'aki.hold', memoId: aki.memoId, zip: aki.zip, date: pk.date, slotNo: pk.windowNo, units: c.units, auto: c.auto, tenkase: c.tenkase, amount: total() };
     // テスト版だけ：試験用のデスク（C999）の仮押さえ行に、入れたお名前だけを渡す（電話・メール・住所は渡さない）。本番のページには入らない部分
     if (data && data.name) body.testName = String(data.name).slice(0, 20);
+    // 12/1 紹介 60点パック：覚えている紹介コード（?ref=）も送る（英数字とハイフンだけ・30文字まで。デスクが「紹介コード」列に入れる）
+    if (data && data.ref_code) { var rc = String(data.ref_code).normalize('NFKC').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 30); if (rc) body.ref = rc; }
     aki.lastJobId = '';
     return akiHoldOnce(body)
       .then(function (j) {
