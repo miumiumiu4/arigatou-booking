@@ -3,7 +3,7 @@
 //   直接読みに行くと止められ、「いま空きを読めません」になった。→ ページはまずこの中継（同じ住所）に聞き、
 //   中継が Google の窓口へ聞く（お客様のブラウザのログインに左右されない）。中継が使えない時は、ページは今までどおり直接聞く。
 // 守り：行き先は script.google.com の /macros/s/<番号>/exec だけ。本番の予約の受け口の番号は通さない。
-//   GET は availability だけ。POST は aki.hold だけ（中身は 4KB まで）。何も覚えない・記録しない。
+//   GET は availability だけ。POST は aki.hold（中身は 4KB まで）と、12/3 段階0 の aki.book（予約の中身を含むので 8KB まで）だけ。何も覚えない・記録しない。
 const EXEC_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/;
 const PROD_RE = /^https:\/\/script\.google\.com\/macros\/s\/AKfycbwzgjuZ_[A-Za-z0-9_-]+\/exec$/;
 
@@ -26,9 +26,10 @@ export async function onRequest(ctx) {
     }
     if (req.method === 'POST') {
       const body = await req.text();
-      if (body.length > 4096) return json({ ok: false, error: 'too_large' }, 413);
+      if (body.length > 8192) return json({ ok: false, error: 'too_large' }, 413);
       let d; try { d = JSON.parse(body); } catch (_) { return json({ ok: false, error: 'bad_body' }, 400); }
-      if (!d || d.kind !== 'aki.hold') return json({ ok: false, error: 'bad_kind' }, 400);
+      if (!d || (d.kind !== 'aki.hold' && d.kind !== 'aki.book')) return json({ ok: false, error: 'bad_kind' }, 400);
+      if (d.kind === 'aki.hold' && body.length > 4096) return json({ ok: false, error: 'too_large' }, 413);
       const r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body, redirect: 'follow' });
       const t = await r.text();
       try { return json(JSON.parse(t)); } catch (_) { return json({ ok: false, error: 'upstream' }, 502); }

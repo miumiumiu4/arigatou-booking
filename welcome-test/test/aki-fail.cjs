@@ -1,8 +1,8 @@
-// 11/29 テストのあと：仮押さえ（aki.hold）が失敗した時に、完了画面へ進まず案内が出るかを確かめる。
+// 11/29 テストのあと（12/3 から送信は aki.book の1回）：送信が失敗した時に、完了画面へ進まず案内が出るかを確かめる。
 //   NODE_PATH=$(npm root -g) node welcome-test/test/aki-fail.cjs
-// 場面：通信の失敗／混み合い（busy）／受付番号（C999-K-…）が返らない／上限（daily_max）。どれも自動で1回だけ送り直し、
+// 場面：通信の失敗／混み合い（busy）／受付番号（C999-R…）が返らない（C999-K の古い形も完了にしない）／上限（daily_max）。どれも自動で1回だけ送り直し、
 //   それでもだめなら「申し訳ございません。ただいま仮押さえができませんでした…」を出して送信ボタンを戻す。
-//   1回目が busy・2回目で番号が返る時は、そのまま完了画面（番号は C999-K-…）。本物の窓口へは1回も送らない。
+//   1回目が busy・2回目で番号が返る時は、そのまま完了画面（番号は C999-R…）。本物の窓口へは1回も送らない。
 const { chromium, devices } = require('playwright');
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -23,7 +23,7 @@ async function scene(browser, name, answers, opt = {}) {
     if (u.includes('AKfycbwzgjuZ_')) { prod.push(u); return r.abort(); }
     if (r.request().method() === 'POST') {
       let b = {}; try { b = JSON.parse(r.request().postData()); } catch (e) {}
-      if (b.kind !== 'aki.hold') return r.fulfill({ status: 200, body: '{}' });
+      if (b.kind !== 'aki.book') return r.fulfill({ status: 200, body: '{}' });
       holds.push({ at: Date.now(), memoId: b.memoId });
       const a = answers[Math.min(holds.length, answers.length) - 1];
       if (a === 'network') return r.abort();
@@ -71,20 +71,20 @@ async function expectFail(browser, name, answers) {
   const browser = await chromium.launch();
   await expectFail(browser, '通信の失敗', ['network', 'network']);
   await expectFail(browser, '混み合い（busy）', [{ ok: false, error: 'busy', message: '混み合っています' }, { ok: false, error: 'busy', message: '混み合っています' }]);
-  await expectFail(browser, '受付番号なし', [{ ok: true, memo: true }, { ok: true, memo: true }]);
+  await expectFail(browser, '受付番号なし', [{ ok: true }, { ok: true, jobId: 'C999-K-0001' }]);
   // 1回目が busy、2回目で番号が返れば、そのまま完了画面
-  const s = await scene(browser, 'busy のあと成功', [{ ok: false, error: 'busy' }, { ok: true, memo: true, jobId: 'C999-K-0042' }]);
+  const s = await scene(browser, 'busy のあと成功', [{ ok: false, error: 'busy' }, { ok: true, jobId: 'C999-R270104-0042' }]);
   await s.page.getByText('ご予約を受け付けました。').waitFor({ timeout: 15000 });
-  assert.match(await s.page.locator('#doneMsg').innerText(), /C999-K-0042/);
+  assert.match(await s.page.locator('#doneMsg').innerText(), /C999-R270104-0042/);
   assert.equal(s.holds.length, 2);
   assert.deepEqual(s.errs, []); assert.equal(s.prod.length, 0);
   await s.ctx.close();
-  console.log('ok busy のあと送り直しで番号が返れば完了画面（C999-K-0042）');
+  console.log('ok busy のあと送り直しで番号が返れば完了画面（C999-R270104-0042）');
   // 送れたら：表をデスクに聞き直す（前の表を使い回さない）
   assert.ok(s.gets() >= 2, '送れたあと、表をデスクに聞き直す（availability ' + s.gets() + ' 回）');
   // 11/30：入力の確かめの案内は、その欄を直したら消える
   {
-    const m = await scene(browser, '案内', [{ ok: true, memo: true, jobId: 'C999-K-0043' }], { skipArea: true });
+    const m = await scene(browser, '案内', [{ ok: true, jobId: 'C999-R270104-0043' }], { skipArea: true });
     await m.page.locator('#formMsg').filter({ hasText: 'エリアを入力してください。' }).waitFor();
     await m.page.selectOption('#f_area', '神奈川');
     await m.page.waitForFunction(() => document.getElementById('formMsg').hidden);

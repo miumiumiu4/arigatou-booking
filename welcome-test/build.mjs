@@ -58,6 +58,10 @@ const FAKE = `
   var testSeq = 0;
   function testSend(data) {
     window.__lastTestBooking = data;
+    // 12/3 段階0：C999 の窓口があれば、送信は aki.book の1回だけ（予約台帳に C999-R… の行。ほかへは送らない）
+    if (AKI_URL) return akiBook(data).then(function (id) {
+      return { text: function () { return Promise.resolve(JSON.stringify({ ok: true, id: id })); } };
+    });
     // 空きの○を選んでいれば、先に席取りメモ（aki-part.js）
     return akiBeforeSend(data).then(function () {
       if (CONFIG.GAS_URL) return fetch(CONFIG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) });

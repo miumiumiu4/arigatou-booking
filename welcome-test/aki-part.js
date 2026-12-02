@@ -147,7 +147,7 @@
   // 画面の部品ができてから（build.mjs が $('f_nominate') の行の前で呼ぶ）
   function akiInit() {
     // 11/26：?aki= で試験用のデスクにつないでいる時は、帯の文を実際の動きに合わせる
-    if (AKI_URL) { var bs = document.querySelector('.testband small'); if (bs) bs.textContent = '空いている日時の○を選んで送ると、試験用の予約デスク（C999）に仮押さえが1件入ります（お名前だけ。電話・メール・住所は入りません）。本番の予約台帳には入りません。確認メールも届きません。'; }
+    if (AKI_URL) { var bs = document.querySelector('.testband small'); if (bs) bs.textContent = '送ると、試験用の予約デスク（C999）の予約台帳に1件入ります（○を選んだ時は仮押さえ）。お名前・電話・メール・住所も入るので、作りもののお名前・電話でお試しください。本番の予約台帳には入りません。確認メールも届きません。'; }
     $('akiBox').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.d) {
@@ -217,6 +217,42 @@
   function akiAfterSent() {
     aki.picks = []; aki.picked = null; aki.memoId = ''; aki.slots = null; aki.zip = ''; aki.key = '';
     setTimeout(akiLoad, 0);
+  }
+  // 12/3 段階0：送信1回（kind=aki.book）で、予約の中身と選んだ○を一緒に C999 の窓口へ。予約台帳に R の受付番号（C999-R…）の行ができた時だけ完了。
+  //   失敗の時は ■1 と同じく自動で1回だけ送り直す（同じ送信番号なので、1回目が届いていても二重の行はできない）。
+  function akiNewMemoId() { var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', m = 'AK-'; for (var i = 0; i < 8; i++) m += a.charAt(Math.floor(Math.random() * a.length)); return m; }
+  function akiBookDone(j) { return !!(j && j.ok && /^C999-R\d{6}-\d{4}$/.test(String(j.jobId || ''))); }
+  function akiBookRetryKind(j) {
+    if (akiBookDone(j)) return '';
+    if (j && j.error === 'busy') return 'busy';
+    if (!j || j.ok || /^(network|unreadable)$/.test(j.error || '')) return 'fail';
+    return '';
+  }
+  function akiBook(data) {
+    var c = akiCounts(), pk = akiUsingTable() ? aki.picked : null;
+    if (!aki.memoId) aki.memoId = akiNewMemoId();
+    var body = {
+      kind: 'aki.book', memoId: aki.memoId, name: data.name || '', phone: data.phone || '', email: data.email || '',
+      zip: pk ? aki.zip : (akiZipNow() || ''), area: data.area || '', address: data.address || '',
+      units: c.units, auto: c.auto, tenkase: c.tenkase, amount: total(), payment: data.payment || '',
+      note: [data.parking ? '【駐車場】' + data.parking : '', data.note || ''].filter(Boolean).join('\n')
+    };
+    if (pk) { body.date = pk.date; body.slotNo = pk.windowNo; }
+    return akiHoldOnce(body)
+      .then(function (j) {
+        var kind = akiBookRetryKind(j);
+        if (!kind) return j;
+        return akiWait(AKI_RETRY_WAIT[kind]).then(function () { return akiHoldOnce(body); });
+      })
+      .then(function (j) {
+        if (akiBookDone(j)) { var id = String(j.jobId); akiAfterSent(); return id; }
+        if (j && j.error === 'taken') {
+          aki.picks.shift(); aki.picked = aki.picks[0] || null; aki.slots = null; aki.zip = ''; aki.memoId = ''; akiLoad(); $('akiBox').scrollIntoView({ block: 'center' });
+          throw akiFail(j.message || '選んだ日時を受け付けられませんでした');
+        }
+        if (j && /^(bad_zip|bad_input|off)$/.test(j.error || '') && j.message) throw akiFail(j.message);
+        throw akiFail(AKI_FAIL_MSG);
+      });
   }
   function akiFail(msg) { var e = new Error(msg || AKI_FAIL_MSG); e.akiMsg = true; return e; }
   function akiBeforeSend(data) {

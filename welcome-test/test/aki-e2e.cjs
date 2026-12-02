@@ -107,7 +107,7 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   await page.route(/^https:\/\/script\.google\.com\//, async r => {
     const u = r.request().url();
     if (u.includes('AKfycbwzgjuZ_')) { prod.push(u); return r.abort(); }
-    if (r.request().method() === 'POST') { { let b = {}; try { b = JSON.parse(r.request().postData()); } catch (e) {} if (b.kind === 'aki.hold') holds.push(b); } return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"memo":true,"jobId":"C999-K-0001"}' }); }
+    if (r.request().method() === 'POST') { let b = {}; try { b = JSON.parse(r.request().postData()); } catch (e) {} if (b.kind !== 'aki.book') return r.fulfill({ status: 200, body: '{}' }); holds.push(b); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"jobId":"C999-R270104-0001","status":"仮押さえ"}' }); }
     const q = new URL(u).searchParams; asked.push(Object.fromEntries(q));
     if (!q.get('callback')) return r.fulfill({ status: 200, body: '{}' });
     const out = { ok: true, areaLabel: '神奈川県横浜市緑区', slots: [{ date: '2027-01-06', windowNo: 1, label: '①8:00〜9:00', status: '×' }, { date: '2027-01-06', windowNo: 2, label: '②12:00〜14:00', status: '○' }, { date: '2027-01-06', windowNo: 3, label: '③15:00〜18:00', status: '×' }], note: 'C999 の答え' };
@@ -138,12 +138,13 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   await page.fill('#f_address', 'テスト'); await page.check('input[name=housing][value="戸建て"]'); await page.check('input[name=pet][value="なし"]');
   await page.getByRole('button', { name: 'この内容で予約する' }).click();
   await page.getByText('ご予約を受け付けました。').waitFor();
-  assert.equal(holds.length, 1);
-  assert.match(await page.locator('#doneMsg').innerText(), /C999-K-0001/, '完了画面には C999-K の番号');
-  assert.equal(holds[0].kind, 'aki.hold');
-  const h0 = Object.assign({}, holds[0]); delete h0.testName;
-  assert.equal(JSON.stringify(h0).match(/テスト|0000000000|example\.com/), null, '席取りメモに電話・メール・住所を入れない（お名前は試験用の testName だけ）');
-  assert.ok(!holds[0].testName || holds[0].testName.length <= 20, 'テストのお名前は20文字まで');
+  assert.equal(holds.length, 1, '送信は1回だけ（aki.book）');
+  assert.match(await page.locator('#doneMsg').innerText(), /C999-R270104-0001/, '完了画面には C999-R の番号');
+  const b0 = holds[0];
+  assert.equal(b0.kind, 'aki.book');
+  assert.ok(b0.name === 'テスト' && b0.phone === '0000000000' && b0.email === 'test@example.com' && b0.address === 'テスト' && b0.zip === '2260027', '予約の中身を一緒に送る: ' + JSON.stringify(b0));
+  assert.ok(b0.date === '2027-01-06' && b0.slotNo === 2 && /^AK-[A-Z0-9]{8}$/.test(b0.memoId) && b0.units === 2 && b0.amount > 0, '選んだ○・送信番号・台数・金額');
+  assert.match(b0.note, /【ふりがな】てすと/);
   assert.ok(await page.locator('.testband small').innerText().then(t => /C999/.test(t)), '帯の文が「C999 に仮押さえが入る」になる');
   // 本番の受け口の番号は ?aki= に入れても使わない
   await page.goto(url + '?aki=' + encodeURIComponent('https://script.google.com/macros/s/AKfycbwzgjuZ_abc/exec'));
