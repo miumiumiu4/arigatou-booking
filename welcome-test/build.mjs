@@ -66,7 +66,7 @@ const BAND_CSS = `
   .bk .unknownhint { font-size: 13px; color: var(--muted); margin: 6px 0 10px; }
 `;
 const MODE = TEST_GAS_URL ? '送った内容は【テスト】のシートに入ります。本番の予約台帳には入りません。' : '送っても、どこにも保存されません（画面で確かめるだけ）。本番の予約台帳には入りません。';
-const BAND = `<div class="testband" role="note">テスト用のページです<small>${MODE}確認メールも届きません。</small></div>\n  `;
+const BAND = `<div class="testband" role="note">テスト用のページです<small>${MODE}確認メールは、C999 につないだ時だけ2通届きます。</small></div>\n  `;
 
 const FAKE = `
   // ---------- テスト版だけ：送り先 ----------
@@ -119,7 +119,7 @@ const R = [
   // テストの受付番号（T…）でも、本番と同じく紹介リンクの箱を出す
   ['if (/^R\\d{4}-\\d+$/.test(String(j.id)))', 'if (/^[RT]\\d{4}-(TEST)?\\d+$/.test(String(j.id)))', 1],
   ["<br>確認メールをお送りしました。作業日", "<br>作業日", 1],
-  ['送信後すぐに確認メールが届き、', '（テスト版は確認メールが届きません）', 1],
+  ['送信後すぐに確認メールが届き、', '送信後に確認メールを2通お送りし、', 1],
   // 入力の確かめの案内を覚えておき、その欄を直したら消す（aki-part.js の akiRecheckMsg。11/30）
   ["$('formMsg').textContent = bad.text; $('formMsg').hidden = false;", "$('formMsg').textContent = bad.text; $('formMsg').hidden = false; aki.lastCheck = bad.text;", 1],
   // 仮押さえ（aki-part.js）が失敗した時は、その案内だけを出す（電話番号の文に混ぜない）。送信ボタンは今までどおり戻る
