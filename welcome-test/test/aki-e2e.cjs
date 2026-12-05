@@ -21,7 +21,8 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   });
   await page.route(/zipcloud\.ibsnet\.co\.jp/, r => {
     const cb = new URL(r.request().url()).searchParams.get('callback');
-    return r.fulfill({ status: 200, contentType: 'text/javascript', body: cb + '(' + JSON.stringify({ status: 200, results: [{ address1: '神奈川県', address2: '横浜市緑区', address3: '長津田' }] }) + ');' });
+    const z = new URL(r.request().url()).searchParams.get('zipcode');
+    return r.fulfill({ status: 200, contentType: 'text/javascript', body: cb + '(' + JSON.stringify({ status: 200, results: [z === '2200004' ? { address1: '神奈川県', address2: '横浜市西区', address3: '北幸' } : { address1: '神奈川県', address2: '横浜市緑区', address3: '長津田' }] }) + ');' });
   });
   const snap = async (n, full) => { if (shots) await page.screenshot({ path: path.join(shots, n + '.png'), fullPage: !!full }); };
 
@@ -36,8 +37,29 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   // 郵便番号を入れる前：案内だけ・希望日の欄は出ている
   assert.match(await page.locator('#akiBox').innerText(), /郵便番号を入れると空きが出ます/);
   assert.equal(await page.locator('#date1').isVisible(), false, '版17：郵便番号の前に年/月/日の欄を出さない');
+  // 差しかえ（12/5）：220-0004（ハイフンあり）で 神奈川・横浜市西区北幸 が入り、住所の欄にカーソル。自動入力で北海道が入っても郵便番号の住所に直る
+  await page.fill('#f_zip', '220-0004');
+  await page.waitForFunction(() => document.getElementById('f_address').value === '神奈川県横浜市西区北幸');
+  assert.equal(await page.inputValue('#f_area'), '神奈川');
+  assert.match(await page.locator('#zipNote').innerText(), /番地・建物名・部屋番号だけ入れてください/);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'f_address', '住所の欄にカーソルを置く');
+  await page.evaluate(() => { const a = document.getElementById('f_address'); a.value = '北海道札幌市中央区北1条西2丁目'; a.dispatchEvent(new Event('input', { bubbles: true })); });
+  assert.equal(await page.inputValue('#f_address'), '神奈川県横浜市西区北幸', '自動入力の北海道の住所を、郵便番号の住所に直す');
+  await page.selectOption('#f_area', '東京'); assert.equal(await page.inputValue('#f_area'), '神奈川', '都道府県も郵便番号に合わせて戻す');
+  await page.locator('#f_address').pressSequentially('1-2-3'); assert.equal(await page.inputValue('#f_address'), '神奈川県横浜市西区北幸1-2-3', '続きの番地は手で打てる');
+  // 手で市区町村を消して打ち直した時（合わない）は、送れない
+  await page.evaluate(() => { const a = document.getElementById('f_address'); a.value = '千葉県千葉市1-1'; a.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' })); });
+  await page.locator('#f_address').blur(); await page.waitForTimeout(200);
+  await page.check('input[name=housing][value="戸建て"]'); await page.check('input[name=pet][value="なし"]');
+  await page.locator('.akitbl').waitFor(); await page.locator('.akio').first().click();
+  await page.getByRole('button', { name: 'この内容で予約する' }).click();
+  assert.match(await page.locator('#formPanel').innerText(), /郵便番号とご住所が合っていません/);
+  assert.equal(await page.getByText('ご予約を受け付けました。').isVisible(), false, '合わない時は送れない');
+  await page.locator('.akio.on').first().click();
   await page.fill('#f_zip', '2260027');
+  await page.waitForFunction(() => document.getElementById('f_address').value === '神奈川県横浜市緑区長津田');
   await page.locator('.akitbl').waitFor();
+  await page.waitForFunction(() => /神奈川県横浜市緑区 の空き/.test(document.getElementById('akiBox').innerText));
   assert.match(await page.locator('#akiBox').innerText(), /神奈川県横浜市緑区 の空き/);
   assert.equal(await page.locator('#date1').isVisible(), false, '表を使う時は希望日の欄を隠す');
   // 版17：郵便番号から住所・台数から目安時間・表の見出しは「到着」と「終了目安」
@@ -54,7 +76,7 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   await page.locator('#akiBox').scrollIntoViewIfNeeded();
   await snap('aki1_table');
   // ○を選ばずに送ると止まる
-  await page.fill('#f_address', 'テスト'); await page.check('input[name=housing][value="戸建て"]'); await page.check('input[name=pet][value="なし"]');
+  await page.fill('#f_address', '神奈川県横浜市緑区長津田1-1'); await page.check('input[name=housing][value="戸建て"]'); await page.check('input[name=pet][value="なし"]');
   await page.getByRole('button', { name: 'この内容で予約する' }).click();
   assert.match(await page.locator('#formMsg').innerText(), /○ を1つ以上選んで/);
   // ○を押す
@@ -156,14 +178,14 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   assert.deepEqual(Object.keys(av).filter(k => /name|phone|mail|address/.test(k)), [], '窓口へ名前・電話・メール・住所を送らない');
   assert.equal(await page.locator('.akio').count(), 1);
   await page.locator('.akio').first().click();
-  await page.fill('#f_address', 'テスト'); await page.check('input[name=housing][value="戸建て"]'); await page.check('input[name=pet][value="なし"]');
+  await page.fill('#f_address', '神奈川県横浜市緑区長津田1-1'); await page.check('input[name=housing][value="戸建て"]'); await page.check('input[name=pet][value="なし"]');
   await page.getByRole('button', { name: 'この内容で予約する' }).click();
   await page.getByText('ご予約を受け付けました。').waitFor();
   assert.equal(holds.length, 1, '送信は1回だけ（aki.book）');
   assert.match(await page.locator('#doneMsg').innerText(), /C999-R270104-0001/, '完了画面には C999-R の番号');
   const b0 = holds[0];
   assert.equal(b0.kind, 'aki.book');
-  assert.ok(b0.name === 'テスト' && b0.phone === '0000000000' && b0.email === 'test@example.com' && b0.address === 'テスト' && b0.zip === '2260027', '予約の中身を一緒に送る: ' + JSON.stringify(b0));
+  assert.ok(b0.name === 'テスト' && b0.phone === '0000000000' && b0.email === 'test@example.com' && b0.address === '神奈川県横浜市緑区長津田1-1' && b0.zip === '2260027', '予約の中身を一緒に送る: ' + JSON.stringify(b0));
   assert.ok(b0.date === '2027-01-06' && b0.slotNo === 2 && /^AK-[A-Z0-9]{8}$/.test(b0.memoId) && b0.units === 2 && b0.amount > 0, '選んだ○・送信番号・台数・金額');
   assert.match(b0.note, /【ふりがな】てすと/);
   assert.ok(await page.locator('.testband small').innerText().then(t => /C999/.test(t)), '帯の文が「C999 に仮押さえが入る」になる');

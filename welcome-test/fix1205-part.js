@@ -15,6 +15,7 @@
       if (p.charAt(0) !== '0') return '電話番号は 0 から始まる番号を入力してください（例：09012345678）。';
       if (p.length < 10 || p.length > 11) return '電話番号は 0 から始まる数字10〜11けたで入力してください（いま ' + p.length + ' けたです）。';
     }
+    if (id === 'f_address' && fx17AddrBad(v)) return '郵便番号とご住所が合っていません。郵便番号か、ご住所をご確認ください。';
     if (id === 'f_zip') { var z = fxDigits(v); if (z.length !== 7) return '郵便番号は数字7けたで入力してください（いま ' + z.length + ' けたです）。'; }
     if (id === 'f_email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return 'メールアドレスの形をご確認ください（例：name@example.com）。';
     if (el.type === 'date' && el.min && v < el.min) return FX_LABEL[id] + 'は ' + el.min.replace(/-/g, '/') + ' 以降の日付を選んでください。';

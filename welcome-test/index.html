@@ -868,6 +868,7 @@
       if (p.charAt(0) !== '0') return '電話番号は 0 から始まる番号を入力してください（例：09012345678）。';
       if (p.length < 10 || p.length > 11) return '電話番号は 0 から始まる数字10〜11けたで入力してください（いま ' + p.length + ' けたです）。';
     }
+    if (id === 'f_address' && fx17AddrBad(v)) return '郵便番号とご住所が合っていません。郵便番号か、ご住所をご確認ください。';
     if (id === 'f_zip') { var z = fxDigits(v); if (z.length !== 7) return '郵便番号は数字7けたで入力してください（いま ' + z.length + ' けたです）。'; }
     if (id === 'f_email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return 'メールアドレスの形をご確認ください（例：name@example.com）。';
     if (el.type === 'date' && el.min && v < el.min) return FX_LABEL[id] + 'は ' + el.min.replace(/-/g, '/') + ' 以降の日付を選んでください。';
@@ -967,22 +968,36 @@
   // 4. 郵便番号7けた → 都道府県・市区町村・町名まで自動で入れる（空きの表は aki-part.js が同じ入力で出す）
   function fx17Zip() {
     var z = akiZipNow(), note = $('zipNote');
-    if (!z) { fx17.zipDone = ''; if (note) note.textContent = '郵便番号を入れると、ご住所の途中までと、空いている日時が出ます。'; return; }
+    if (!z) { fx17.zipDone = ''; fx17.addr = null; if (note) note.textContent = '郵便番号を入れると、ご住所の途中までと、空いている日時が出ます。'; return; }
     if (z === fx17.zipDone) return;
-    fx17.zipDone = z;
+    fx17.zipDone = z; fx17.addr = null;
     akiJsonp('https://zipcloud.ibsnet.co.jp/api/search?zipcode=' + z).then(function (o) {
       if (akiZipNow() !== z) return;
       var r = o && o.results && o.results[0];
       if (!r) { note.textContent = 'この郵便番号が見つかりませんでした。数字をご確認ください。'; return; }
       var core = r.address1.replace(/[都府県]$/, ''), sel = $('f_area'), hit = '';
       Array.prototype.slice.call(sel.options).forEach(function (op) { if (op.value === core) hit = core; });
-      sel.value = hit || 'その他（備考にご記入ください）';
-      var a = r.address1 + r.address2 + r.address3, cur = ($('f_address').value || '').trim();
-      if (!cur || cur === fx17.auto) $('f_address').value = a;
-      fx17.auto = a;
-      note.textContent = '「' + a + '」まで入れました。続きの番地・建物名・部屋番号を入力してください。';
-      fxMark(sel, ''); fxMark($('f_address'), '');
+      fx17.addr = { pref: r.address1, city: r.address2, area: hit || 'その他（備考にご記入ください）', full: r.address1 + r.address2 + r.address3 };
+      fx17Keep(true);
     }, function () { note.textContent = '住所を自動で入れられませんでした。都道府県とご住所を入力してください。'; });
+  }
+  // 差しかえ（12/5）：住所は郵便番号から引いた値を優先する。ブラウザの自動入力などで別の住所が入っても、郵便番号の住所に直す。
+  //   focus=true の時は「番地・建物名・部屋番号だけ入れてください」と出して、住所の欄の終わりにカーソルを置く
+  function fx17AddrBad(v) {
+    var a = fx17.addr; if (!a || !akiZipNow()) return false;
+    v = String(v || '').replace(/\s+/g, '');
+    return !(v.indexOf(a.pref + a.city) === 0 || v.indexOf(a.city) === 0);
+  }
+  function fx17Keep(focus) {
+    var a = fx17.addr, el = $('f_address'), sel = $('f_area'); if (!a) return;
+    var fixed = false;
+    if (sel.value !== a.area) { sel.value = a.area; fixed = true; }
+    if (fx17AddrBad(el.value) || !(el.value || '').trim()) { el.value = a.full; fixed = true; }
+    if (fixed || focus) {
+      $('zipNote').textContent = '「' + a.full + '」まで入れました。番地・建物名・部屋番号だけ入れてください。';
+      fxMark(sel, ''); fxMark(el, '');
+    }
+    if (focus) { try { el.focus({ preventScroll: true }); var n = el.value.length; el.setSelectionRange(n, n); } catch (_) {} }
   }
   // 6. 作業の目安時間（台数・お掃除機能付き・オプションから）。[短い方, 長い方]（分）。壁掛けが0台なら null
   function fx17Work() {
@@ -1049,6 +1064,10 @@
   }
   function fx17Init() {
     $('f_zip').addEventListener('input', fx17Zip);
+    $('f_zip').addEventListener('change', fx17Zip);
+    // 自動入力のようにまとめて入った時は、郵便番号の住所へ直す。手で打って合わなくなった時は直さず、赤字で知らせて送れないようにする（打った中身を消さない）
+    $('f_address').addEventListener('input', function (e) { if (!e.inputType || e.inputType === 'insertReplacementText') fx17Keep(false); });
+    $('f_area').addEventListener('change', function () { fx17Keep(false); });
     $('form').addEventListener('change', fx17RenderTime);
     fx17RenderTime();
   }
