@@ -118,7 +118,7 @@ const R = [
   ["  // ---------- 画面 ----------", FAKE + AKI_PART + FIX_PART + "\n  // ---------- 画面 ----------", 1],
   // テストの受付番号（T…）でも、本番と同じく紹介リンクの箱を出す
   ['if (/^R\\d{4}-\\d+$/.test(String(j.id)))', 'if (/^[RT]\\d{4}-(TEST)?\\d+$/.test(String(j.id)))', 1],
-  ["<br>確認メールをお送りしました。作業日", "<br>（今のテスト版では、確認メールはまだ届きません。下の案内は本番で出す文の見本です）<br>作業日", 1],
+  ["<br>確認メールをお送りしました。作業日", "<br>作業日", 1],
   ['送信後すぐに確認メールが届き、', '（テスト版は確認メールが届きません）', 1],
   // 入力の確かめの案内を覚えておき、その欄を直したら消す（aki-part.js の akiRecheckMsg。11/30）
   ["$('formMsg').textContent = bad.text; $('formMsg').hidden = false;", "$('formMsg').textContent = bad.text; $('formMsg').hidden = false; aki.lastCheck = bad.text;", 1],

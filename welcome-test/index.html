@@ -1194,7 +1194,7 @@
         track('申込完了', '台数:' + st.units + (st.tenkase ? ' 天カセ:' + st.tenkase : '') + ' 概算:' + total() + (ref ? ' 紹介コードあり' : '') + (rid ? ' 受付:' + rid : ''));
         adConversion(total(), rid);
         hideAll();
-        $('doneMsg').innerHTML = '受付番号 <b>' + esc(j.id) + '</b><br>（今のテスト版では、確認メールはまだ届きません。下の案内は本番で出す文の見本です）<br>作業日は担当者よりご連絡のうえ確定します。' + fxMailNote();
+        $('doneMsg').innerHTML = '受付番号 <b>' + esc(j.id) + '</b><br>作業日は担当者よりご連絡のうえ確定します。' + fxMailNote();
         testShowSent();
         $('waitPanel').hidden = false;
         // 受付番号が読めたときだけ、案内係チャットへ（紹介リンクは会話の最後にキャラが渡す）
