@@ -61,6 +61,8 @@ const BAND_CSS = `
   .bk .unknownrow { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; padding: 10px 12px; border: 2px solid #e8590c; border-radius: 10px; background: #fff7f0; font-weight: 700; font-size: 15px; }
   .bk .unknownrow input { width: 22px; height: 22px; padding: 0; flex: 0 0 auto; margin-top: 1px; accent-color: #e8590c; }
   .bk .unknownnote { background: #fff4e6; border-left: 4px solid #c2410c; padding: 8px 10px; margin: 6px 0 0; font-size: 14px; }
+  .bk .mailnote { margin-top: 4px; }
+  .donemsg .mail2note { display: block; margin-top: 10px; padding: 10px 12px; background: #fff4e6; border-left: 4px solid #c2410c; border-radius: 6px; font-size: 14px; text-align: left; line-height: 1.7; }
   .bk .unknownhint { font-size: 13px; color: var(--muted); margin: 6px 0 10px; }
 `;
 const MODE = TEST_GAS_URL ? '送った内容は【テスト】のシートに入ります。本番の予約台帳には入りません。' : '送っても、どこにも保存されません（画面で確かめるだけ）。本番の予約台帳には入りません。';
@@ -116,7 +118,7 @@ const R = [
   ["  // ---------- 画面 ----------", FAKE + AKI_PART + FIX_PART + "\n  // ---------- 画面 ----------", 1],
   // テストの受付番号（T…）でも、本番と同じく紹介リンクの箱を出す
   ['if (/^R\\d{4}-\\d+$/.test(String(j.id)))', 'if (/^[RT]\\d{4}-(TEST)?\\d+$/.test(String(j.id)))', 1],
-  ["<br>確認メールをお送りしました。作業日", "<br>（テスト版なので確認メールは届きません）作業日", 1],
+  ["<br>確認メールをお送りしました。作業日", "<br>（今のテスト版では、確認メールはまだ届きません。下の案内は本番で出す文の見本です）<br>作業日", 1],
   ['送信後すぐに確認メールが届き、', '（テスト版は確認メールが届きません）', 1],
   // 入力の確かめの案内を覚えておき、その欄を直したら消す（aki-part.js の akiRecheckMsg。11/30）
   ["$('formMsg').textContent = bad.text; $('formMsg').hidden = false;", "$('formMsg').textContent = bad.text; $('formMsg').hidden = false; aki.lastCheck = bad.text;", 1],
@@ -137,6 +139,9 @@ const R = [
   // 5. お掃除機能付きかわからない
   ['aria-label="うち、お掃除機能付きを増やす">＋</button></div></div>\n', 'aria-label="うち、お掃除機能付きを増やす">＋</button></div></div>\n        <label class="unknownrow" for="f_autoUnknown"><input type="checkbox" id="f_autoUnknown" name="auto_unknown" value="1">お掃除機能付きかわからない</label>\n        <div class="unknownnote" id="autoUnknownNote" hidden>概算は、高い方（お掃除機能付き）で出しています。当日、通常タイプとわかったら料金は下がります。</div>\n        <p class="unknownhint">見分け方：エアコン本体の側面か下の面に貼ってあるシールに、型式番号（例：AN22XXX）が書いてあります。下の「メーカー名と型式番号」の欄に書いていただければ、担当者がお調べします。リモコンに「フィルターお掃除」「手動お掃除」のボタンがあれば、お掃除機能付きです。</p>\n', 1],
   ["    note = fromLine() + '\\n' + note;", "    note = fxUnknownNote() + fromLine() + '\\n' + note;", 1],
+  // ---- 12/5 テストの意見その2：確認メールが届かない時の案内（テスト版だけ） ----
+  ['        <input type="email" id="f_email" name="email" autocomplete="off">\n', '        <input type="email" id="f_email" name="email" autocomplete="off">\n        <p class="note mailnote">docomo・au・ソフトバンクのアドレスは届かないことがあります。Gmail・Yahoo!メールなどがおすすめです。</p>\n', 1],
+  ["作業日は担当者よりご連絡のうえ確定します。';", "作業日は担当者よりご連絡のうえ確定します。' + fxMailNote();", 1],
 ];
 
 let out = src;

@@ -68,7 +68,7 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   await tc.getByRole('button', { name: 'おしまい' }).click();
   await tc.getByText('ご家族やお知り合いに紹介しませんか').waitFor();
   assert.match(done, /送った中身を見る/);
-  assert.match(done, /テスト版なので確認メールは届きません/);
+  assert.match(done, /今のテスト版では、確認メールはまだ届きません/);
   const sent = await page.evaluate(() => window.__lastTestBooking);
   assert.equal(sent.units, 2); assert.equal(sent.total, 17800); assert.match(sent.src, /^welcome-test\?/);
   await page.locator('.testsent summary').click();

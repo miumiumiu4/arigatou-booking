@@ -263,6 +263,8 @@
   .bk .unknownrow { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; padding: 10px 12px; border: 2px solid #e8590c; border-radius: 10px; background: #fff7f0; font-weight: 700; font-size: 15px; }
   .bk .unknownrow input { width: 22px; height: 22px; padding: 0; flex: 0 0 auto; margin-top: 1px; accent-color: #e8590c; }
   .bk .unknownnote { background: #fff4e6; border-left: 4px solid #c2410c; padding: 8px 10px; margin: 6px 0 0; font-size: 14px; }
+  .bk .mailnote { margin-top: 4px; }
+  .donemsg .mail2note { display: block; margin-top: 10px; padding: 10px 12px; background: #fff4e6; border-left: 4px solid #c2410c; border-radius: 6px; font-size: 14px; text-align: left; line-height: 1.7; }
   .bk .unknownhint { font-size: 13px; color: var(--muted); margin: 6px 0 10px; }
 </style>
 </head>
@@ -324,6 +326,7 @@
         <label for="f_phone">電話番号 <small>必須</small></label><input type="tel" id="f_phone" name="phone" inputmode="tel" autocomplete="off" placeholder="例：09012345678">
         <label for="f_email">メールアドレス <small>必須（確認メールの送付先）</small></label>
         <input type="email" id="f_email" name="email" autocomplete="off">
+        <p class="note mailnote">docomo・au・ソフトバンクのアドレスは届かないことがあります。Gmail・Yahoo!メールなどがおすすめです。</p>
         <div class="g2">
           <div><label for="f_area">エリア（都府県） <small>必須</small></label>
             <select id="f_area" name="area">
@@ -914,6 +917,11 @@
   };
   var resetFormOld = resetForm;
   resetForm = function () { resetFormOld(); fxShowAll([]); $('autoUnknownNote').hidden = true; };
+  // 送ったあとの画面：確認メールは2通・見当たらない時の案内（公式LINEは CONFIG.LINE_URL。空なら【公式LINEのURL】のまま出す）
+  function fxMailNote() {
+    var line = CONFIG.LINE_URL ? '<a href="' + esc(CONFIG.LINE_URL) + '" target="_blank" rel="noopener">公式LINE</a>' : '公式LINE【公式LINEのURL】';
+    return '<span class="mail2note">確認メールを2通お送りします。1通目が届いて2通目が見当たらない時は、迷惑メールフォルダをご確認ください。2通目に金額・作業日・お問い合わせ先が書いてあります。それでも見つからない時は' + line + 'からご連絡ください。</span>';
+  }
 
   // ---------- 画面 ----------
   var $ = function (id) { return document.getElementById(id); };
@@ -1186,7 +1194,7 @@
         track('申込完了', '台数:' + st.units + (st.tenkase ? ' 天カセ:' + st.tenkase : '') + ' 概算:' + total() + (ref ? ' 紹介コードあり' : '') + (rid ? ' 受付:' + rid : ''));
         adConversion(total(), rid);
         hideAll();
-        $('doneMsg').innerHTML = '受付番号 <b>' + esc(j.id) + '</b><br>（テスト版なので確認メールは届きません）作業日は担当者よりご連絡のうえ確定します。';
+        $('doneMsg').innerHTML = '受付番号 <b>' + esc(j.id) + '</b><br>（今のテスト版では、確認メールはまだ届きません。下の案内は本番で出す文の見本です）<br>作業日は担当者よりご連絡のうえ確定します。' + fxMailNote();
         testShowSent();
         $('waitPanel').hidden = false;
         // 受付番号が読めたときだけ、案内係チャットへ（紹介リンクは会話の最後にキャラが渡す）
