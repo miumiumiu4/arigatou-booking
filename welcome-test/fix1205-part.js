@@ -1,7 +1,7 @@
 
   // ---------- テスト版だけ：12/5 のテストで出た意見の直し（必須の色・入力ミスの出し方・お掃除機能付きかわからない） ----------
-  var fx = { req: ['f_name', 'f_kana', 'f_phone', 'f_email', 'f_area', 'f_address', 'date1', 'date2', 'date3'] };
-  var FX_LABEL = { f_name: 'お名前', f_kana: 'ふりがな', f_phone: '電話番号', f_email: 'メールアドレス', f_area: 'エリア', f_zip: '郵便番号', f_address: 'ご住所', date1: '作業日第一希望', date2: '作業日第二希望', date3: '作業日第三希望' };
+  var fx = { req: ['f_zip', 'f_name', 'f_kana', 'f_phone', 'f_email', 'f_area', 'f_address', 'date1', 'date2', 'date3'] };
+  var FX_LABEL = { f_name: 'お名前', f_kana: 'ふりがな', f_phone: '電話番号', f_email: 'メールアドレス', f_area: '都道府県', f_zip: '郵便番号', f_address: 'ご住所', date1: '作業日第一希望', date2: '作業日第二希望', date3: '作業日第三希望' };
   function fxHan(s) { return String(s || '').replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }); }
   function fxDigits(s) { return fxHan(s).replace(/[^0-9]/g, ''); }
   // 1つの欄を調べる。良ければ ''、だめなら理由
@@ -12,8 +12,8 @@
     if (!v) return fx.req.indexOf(id) >= 0 ? FX_LABEL[id] + (el.tagName === 'SELECT' || el.type === 'date' ? 'を選んでください。' : 'を入力してください。') : '';
     if (id === 'f_phone') {
       var p = fxDigits(v);
-      if (p.length < 10 || p.length > 11) return '電話番号は数字10〜11けたで入力してください（いま ' + p.length + ' けたです）。';
-      if (p.charAt(0) !== '0') return '電話番号は 0 から始まる番号を入力してください。';
+      if (p.charAt(0) !== '0') return '電話番号は 0 から始まる番号を入力してください（例：09012345678）。';
+      if (p.length < 10 || p.length > 11) return '電話番号は 0 から始まる数字10〜11けたで入力してください（いま ' + p.length + ' けたです）。';
     }
     if (id === 'f_zip') { var z = fxDigits(v); if (z.length !== 7) return '郵便番号は数字7けたで入力してください（いま ' + z.length + ' けたです）。'; }
     if (id === 'f_email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return 'メールアドレスの形をご確認ください（例：name@example.com）。';
@@ -33,10 +33,12 @@
   function fxAll() {
     var list = [];
     if (st.units + st.tenkase < 1) list.push({ el: $('o_units').closest('.row-item'), text: 'エアコンの台数を選んでください。' });
-    ['f_name', 'f_kana', 'f_phone', 'f_email', 'f_area', 'f_zip', 'f_address'].forEach(function (id) { var t = fxFieldError(id); if (t) list.push({ el: $(id), text: t }); });
+    // 版17：画面の上から順（郵便番号 → 都道府県 → ご住所 → お住まい → 日時 → お名前…）
+    ['f_zip', 'f_area', 'f_address'].forEach(function (id) { var t = fxFieldError(id); if (t) list.push({ el: $(id), text: t }); });
     if (!document.querySelector('input[name=housing]:checked')) list.push({ el: $('housing'), text: 'お住まいのタイプを選んでください。' });
     var akiE = akiFormError(); if (akiE) list.push(akiE);
     ['date1', 'date2', 'date3'].forEach(function (id) { var t = fxFieldError(id); if (t) list.push({ el: $(id), text: t }); });
+    ['f_name', 'f_kana', 'f_phone', 'f_email'].forEach(function (id) { var t = fxFieldError(id); if (t) list.push({ el: $(id), text: t }); });
     if (!document.querySelector('input[name=pet]:checked')) list.push({ el: $('pet'), text: 'ペットの有無を選んでください。' });
     return list;
   }

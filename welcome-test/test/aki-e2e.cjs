@@ -34,12 +34,23 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   await page.fill('#f_phone', '0000000000'); await page.fill('#f_email', 'test@example.com');
   await page.selectOption('#f_area', '神奈川');
   // 郵便番号を入れる前：案内だけ・希望日の欄は出ている
-  assert.match(await page.locator('#akiBox').innerText(), /郵便番号/);
-  assert.equal(await page.locator('#date1').isVisible(), true);
+  assert.match(await page.locator('#akiBox').innerText(), /郵便番号を入れると空きが出ます/);
+  assert.equal(await page.locator('#date1').isVisible(), false, '版17：郵便番号の前に年/月/日の欄を出さない');
   await page.fill('#f_zip', '2260027');
   await page.locator('.akitbl').waitFor();
   assert.match(await page.locator('#akiBox').innerText(), /神奈川県横浜市緑区 の空き/);
   assert.equal(await page.locator('#date1').isVisible(), false, '表を使う時は希望日の欄を隠す');
+  // 版17：郵便番号から住所・台数から目安時間・表の見出しは「到着」と「終了目安」
+  assert.equal(await page.inputValue('#f_area'), '神奈川'); assert.equal(await page.inputValue('#f_address'), '神奈川県横浜市緑区長津田');
+  assert.equal(await page.locator('#workSpan').innerText(), '2時間〜3時間', '壁掛け2台');
+  const head2 = await page.locator('.akitbl thead').innerText();
+  assert.match(head2, /到着 8〜9時/); assert.match(head2, /終了目安\s*12時ごろ/); assert.doesNotMatch(await page.locator('#akiBox').innerText(), /作業の時間ではありません/);
+  await page.getByRole('button', { name: 'エアコン台数（壁掛け）を減らす' }).click();
+  await page.waitForFunction(() => /終了目安\s*10時半ごろ/.test(document.querySelector('.akitbl thead').innerText));
+  assert.equal(await page.locator('#workSpan').innerText(), '1時間〜1時間30分', '壁掛け1台');
+  assert.match(await page.locator('.akitbl thead').innerText(), /終了目安\s*15時半ごろ[\s\S]*終了目安\s*19時半ごろ/, '1台にすると表の終了目安が全部変わる');
+  await page.getByRole('button', { name: 'エアコン台数（壁掛け）を増やす' }).click();
+  await page.waitForFunction(() => /終了目安\s*12時ごろ/.test(document.querySelector('.akitbl thead').innerText));
   await page.locator('#akiBox').scrollIntoViewIfNeeded();
   await snap('aki1_table');
   // ○を選ばずに送ると止まる
@@ -51,6 +62,15 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   const d = await first.getAttribute('data-d'), k = await first.getAttribute('data-k');
   await first.click();
   assert.match(await page.locator('.akipicked').innerText(), /第1希望/);
+  {
+    // 選んだ枠と台数で、終わる時間・駐車場の時間が同じ数字で出る
+    const lab = await page.locator('.akipicked').innerText();
+    const w = lab.match(/(\d+):(\d+)〜(\d+):(\d+)/), endMin = (+w[3]) * 60 + (+w[4]) + 180, s = (+w[1]) + '時';
+    const endTxt = Math.floor(endMin / 60) + '時' + (endMin % 60 === 30 ? '半' : '') + 'ごろ';
+    assert.ok((await page.locator('#faqSpan').innerText()) === '2時間〜3時間');
+    assert.ok((await page.locator('#faqEnd').innerText()).endsWith('〜' + endTxt), await page.locator('#faqEnd').innerText());
+    assert.equal(await page.locator('#faqPark').innerText(), s + ' から ' + endTxt.replace('ごろ', ' ごろまで'));
+  }
   // 第2・第3希望も押せる（押した順）。4つ目は増えない。もう一度押すと外れる
   const rest = page.locator('.akio:not(.on)');
   const d2 = await rest.nth(0).getAttribute('data-d'), k2 = await rest.nth(0).getAttribute('data-k');
@@ -94,7 +114,8 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   await page.locator('.akitbl').waitFor();
   await page.getByRole('button', { name: '天井埋め込み（天カセ・業務用）を増やす' }).click();
   await page.waitForFunction(() => !document.querySelector('.akitbl') && /天カセ/.test(document.getElementById('akiBox').innerText));
-  assert.equal(await page.locator('#date1').isVisible(), true);
+  assert.equal(await page.locator('#date1').isVisible(), false, '版17：表が出ない時も年/月/日の欄は出さない');
+  assert.equal(await page.getByRole('button', { name: /ほかの日を相談する/ }).isVisible(), true, '「ほかの日を相談する」へ案内する');
   await snap('aki5_tenkase');
   // 天カセを戻し、壁掛けを3台にすると「2枠ぶん」で聞き直す
   await page.getByRole('button', { name: '天井埋め込み（天カセ・業務用）を減らす' }).click();

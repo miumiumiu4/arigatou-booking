@@ -15,7 +15,7 @@ if (AKI_URL && (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exe
   throw new Error('config.json の AKI_URL がおかしい: ' + AKI_URL);
 }
 function PROD_GAS_RE() { return /https:\/\/script\.google\.com\/macros\/s\/AKfycbwzgjuZ_[A-Za-z0-9_-]+\/exec/; }
-const FIX_PART = readFileSync(join(here, 'fix1205-part.js'), 'utf8');
+const FIX_PART = readFileSync(join(here, 'fix1205-part.js'), 'utf8') + readFileSync(join(here, 'fix17-part.js'), 'utf8');
 const AKI_PART = readFileSync(join(here, 'aki-part.js'), 'utf8').replace('__AKI_URL__', JSON.stringify(AKI_URL)).replace('__AKI_PROD_RE__', PROD_GAS_RE().toString());
 const PROD_GAS = /https:\/\/script\.google\.com\/macros\/s\/AKfycbwzgjuZ_[A-Za-z0-9_-]+\/exec/;
 if (TEST_GAS_URL && (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(TEST_GAS_URL) || PROD_GAS.test(TEST_GAS_URL))) {
@@ -63,6 +63,24 @@ const BAND_CSS = `
   .bk .unknownnote { background: #fff4e6; border-left: 4px solid #c2410c; padding: 8px 10px; margin: 6px 0 0; font-size: 14px; }
   .bk .mailnote { margin-top: 4px; }
   .donemsg .mail2note { display: block; margin-top: 10px; padding: 10px 12px; background: #fff4e6; border-left: 4px solid #c2410c; border-radius: 6px; font-size: 14px; text-align: left; line-height: 1.7; }
+  /* 版17（12/5 テストの直し） */
+  .bk .akitbl thead th .akiarr { display: block; }
+  .bk .akitbl thead th .akiend { display: block; font-weight: 400; font-size: 11px; color: var(--muted); border-top: 1px dashed var(--line); margin-top: 2px; padding-top: 2px; }
+  .bk .akilate { background: #fff4e6; border-left: 4px solid #e8590c; color: #c2410c; font-weight: 700; padding: 6px 8px; margin: 8px 0 0; font-size: 14px; }
+  .bk .worktime { margin-top: 8px; background: #eef7ff; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .bk .worktime b { display: block; font-size: 13px; }
+  .bk .worktime .v { display: block; font-size: 20px; font-weight: 800; }
+  .bk .worktime small { display: block; color: var(--muted); font-size: 12px; }
+  .bk .fx17faq { margin-top: 12px; background: #f6f8fa; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .bk .fx17faq .h { display: block; font-size: 14px; }
+  .bk .fx17faq .q { font-weight: 700; margin: 10px 0 2px; }
+  .bk .fx17faq .q::before { content: 'Q. '; color: #e8590c; }
+  .bk .fx17faq .a { margin: 0; }
+  .bk .fx17sending { margin-top: 10px; padding: 12px; background: #fff4e6; border: 2px solid #e8590c; border-radius: 10px; font-weight: 700; font-size: 15px; text-align: center; }
+  .donemsg .doneidlabel { display: block; font-size: 14px; }
+  .donemsg .doneid { display: block; font-size: 30px; line-height: 1.3; font-weight: 900; letter-spacing: .02em; word-break: break-all; margin: 2px 0 10px; }
+  .donemsg .donecontact { display: block; margin: 0 0 10px; padding: 10px 12px; background: #eef7ff; border-radius: 8px; font-size: 16px; text-align: left; line-height: 1.7; }
+  .donemsg .sendsec { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; }
   .bk .unknownhint { font-size: 13px; color: var(--muted); margin: 6px 0 10px; }
 `;
 const MODE = TEST_GAS_URL ? '送った内容は【テスト】のシートに入ります。本番の予約台帳には入りません。' : '送っても、どこにも保存されません（画面で確かめるだけ）。本番の予約台帳には入りません。';
@@ -118,7 +136,6 @@ const R = [
   ["  // ---------- 画面 ----------", FAKE + AKI_PART + FIX_PART + "\n  // ---------- 画面 ----------", 1],
   // テストの受付番号（T…）でも、本番と同じく紹介リンクの箱を出す
   ['if (/^R\\d{4}-\\d+$/.test(String(j.id)))', 'if (/^[RT]\\d{4}-(TEST)?\\d+$/.test(String(j.id)))', 1],
-  ["<br>確認メールをお送りしました。作業日", "<br>作業日", 1],
   ['送信後すぐに確認メールが届き、', '送信後に確認メールを2通お送りし、', 1],
   // 入力の確かめの案内を覚えておき、その欄を直したら消す（aki-part.js の akiRecheckMsg。11/30）
   ["$('formMsg').textContent = bad.text; $('formMsg').hidden = false;", "$('formMsg').textContent = bad.text; $('formMsg').hidden = false; aki.lastCheck = bad.text;", 1],
@@ -141,7 +158,17 @@ const R = [
   ["    note = fromLine() + '\\n' + note;", "    note = fxUnknownNote() + fromLine() + '\\n' + note;", 1],
   // ---- 12/5 テストの意見その2：確認メールが届かない時の案内（テスト版だけ） ----
   ['        <input type="email" id="f_email" name="email" autocomplete="off">\n', '        <input type="email" id="f_email" name="email" autocomplete="off">\n        <p class="note mailnote">docomo・au・ソフトバンクのアドレスは届かないことがあります。Gmail・Yahoo!メールなどがおすすめです。</p>\n', 1],
-  ["作業日は担当者よりご連絡のうえ確定します。';", "作業日は担当者よりご連絡のうえ確定します。' + fxMailNote();", 1],
+  // ---- 版17（12/5 テストの直し。テスト版だけ） ----
+  // 3. 完了画面：受付番号を大きく・48時間以内にメールで連絡・送り元のアドレス（設定から。空なら出さない）
+  ["$('doneMsg').innerHTML = '受付番号 <b>' + esc(j.id) + '</b><br>確認メールをお送りしました。作業日は担当者よりご連絡のうえ確定します。';", "fx17SendEnd(true);\n        $('doneMsg').innerHTML = fx17Done(j.id);", 1],
+  // 2. 送信中の表示と、かかった秒数
+  ["btn.disabled = true; btn.textContent = '送信中…'; $('formMsg').hidden = true;", "btn.disabled = true; fx17SendStart(btn); $('formMsg').hidden = true;", 1],
+  ["        btn.disabled = false; btn.textContent = 'この内容で予約する';", "        fx17SendEnd(false);\n        btn.disabled = false; btn.textContent = 'この内容で予約する';", 1],
+  ["  akiInit(); fxInit();\n", "  akiInit(); fxInit(); fx17Init();\n", 1],
+  // 6. 作業の目安時間（概算金額のすぐ下）
+  ['<small> 円（税込・駐車場代別）</small></div></div>\n\n        <h3 style="margin-top:20px">2. ご予約情報を入力する</h3>', '<small> 円（税込・駐車場代別）</small></div></div>\n        <div class="worktime" id="workTime" hidden></div>\n\n        <h3 style="margin-top:20px">2. ご予約情報を入力する</h3>', 1],
+  ['<input type="text" id="f_address" name="address" autocomplete="off">', '<input type="text" id="f_address" name="address" autocomplete="off" placeholder="番地・建物名・部屋番号まで">', 1],
+  ['<p class="note">※ご希望日での対応が難しい場合は、ご予約から48時間以内に、別の日程をご相談するご連絡をいたします。</p>', '<p class="note datenote">※ご希望日での対応が難しい場合は、ご予約から48時間以内に、別の日程をご相談するご連絡をいたします。</p>\n        <div class="fx17faq" id="fx17faq" hidden></div>', 1],
 ];
 
 let out = src;
@@ -149,6 +176,18 @@ for (const [from, to, n] of R) {
   const hits = typeof from === 'string' ? out.split(from).length - 1 : (out.match(new RegExp(from.source, 'g')) || []).length;
   if (hits !== n) throw new Error(`置き換えが ${hits} 回当たった（${n} 回のはず）: ${String(from).slice(0, 80)}`);
   out = typeof from === 'string' ? out.split(from).join(to) : out.replace(from, to);
+}
+// 版17 の4：郵便番号を一番上・必須に。「どこで・いつ」（郵便番号→都道府県→ご住所→お住まい→日時）を先に、「どなた」（お名前→ふりがな→電話→メール）をその後に
+{
+  const cut = (from, to) => { const i = out.indexOf(from), j = out.indexOf(to, i); if (i < 0 || j < 0 || out.indexOf(from, i + 1) >= 0) throw new Error('並べかえの目印が見つからない: ' + from.slice(0, 40)); const c = out.slice(i, j); out = out.slice(0, i) + out.slice(j); return c; };
+  const who = cut('        <label for="f_name">', '        <div class="g2">\n          <div><label for="f_area">');
+  const AREA_A = '        <div class="g2">\n          <div><label for="f_area">エリア（都府県） <small>必須</small></label>', ZIP_RE = /          <div><label for="f_zip">.*<\/div>\n        <\/div>\n/;
+  if (out.split(AREA_A).length !== 2 || !ZIP_RE.test(out)) throw new Error('エリアと郵便番号の並べかえが当たらない');
+  out = out.replace(ZIP_RE, '');
+  out = out.replace(AREA_A, '        <label for="f_zip">郵便番号 <small>必須・数字7けた（ハイフンなしでも入ります）</small></label><input type="text" id="f_zip" name="zip" inputmode="numeric" autocomplete="off" placeholder="例：1234567">\n        <p class="note" id="zipNote" aria-live="polite">郵便番号を入れると、ご住所の途中までと、空いている日時が出ます。</p>\n        <div><label for="f_area">都道府県 <small>必須・郵便番号から自動で入ります</small></label>');
+  const at = '        <label for="f_payment">';
+  if (out.split(at).length !== 2) throw new Error('お支払い方法の目印が見つからない');
+  out = out.replace(at, '        <h3 style="margin-top:20px">3. お名前とご連絡先</h3>\n' + who + at);
 }
 out = '<!-- このファイルは welcome-test/build.mjs が welcome/index.html から作る。直接直さない。 -->\n' + out;
 if (PROD_GAS.test(out)) throw new Error('本番の受け口の URL が残っている');

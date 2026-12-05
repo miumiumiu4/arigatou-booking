@@ -265,6 +265,24 @@
   .bk .unknownnote { background: #fff4e6; border-left: 4px solid #c2410c; padding: 8px 10px; margin: 6px 0 0; font-size: 14px; }
   .bk .mailnote { margin-top: 4px; }
   .donemsg .mail2note { display: block; margin-top: 10px; padding: 10px 12px; background: #fff4e6; border-left: 4px solid #c2410c; border-radius: 6px; font-size: 14px; text-align: left; line-height: 1.7; }
+  /* 版17（12/5 テストの直し） */
+  .bk .akitbl thead th .akiarr { display: block; }
+  .bk .akitbl thead th .akiend { display: block; font-weight: 400; font-size: 11px; color: var(--muted); border-top: 1px dashed var(--line); margin-top: 2px; padding-top: 2px; }
+  .bk .akilate { background: #fff4e6; border-left: 4px solid #e8590c; color: #c2410c; font-weight: 700; padding: 6px 8px; margin: 8px 0 0; font-size: 14px; }
+  .bk .worktime { margin-top: 8px; background: #eef7ff; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .bk .worktime b { display: block; font-size: 13px; }
+  .bk .worktime .v { display: block; font-size: 20px; font-weight: 800; }
+  .bk .worktime small { display: block; color: var(--muted); font-size: 12px; }
+  .bk .fx17faq { margin-top: 12px; background: #f6f8fa; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .bk .fx17faq .h { display: block; font-size: 14px; }
+  .bk .fx17faq .q { font-weight: 700; margin: 10px 0 2px; }
+  .bk .fx17faq .q::before { content: 'Q. '; color: #e8590c; }
+  .bk .fx17faq .a { margin: 0; }
+  .bk .fx17sending { margin-top: 10px; padding: 12px; background: #fff4e6; border: 2px solid #e8590c; border-radius: 10px; font-weight: 700; font-size: 15px; text-align: center; }
+  .donemsg .doneidlabel { display: block; font-size: 14px; }
+  .donemsg .doneid { display: block; font-size: 30px; line-height: 1.3; font-weight: 900; letter-spacing: .02em; word-break: break-all; margin: 2px 0 10px; }
+  .donemsg .donecontact { display: block; margin: 0 0 10px; padding: 10px 12px; background: #eef7ff; border-radius: 8px; font-size: 16px; text-align: left; line-height: 1.7; }
+  .donemsg .sendsec { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; }
   .bk .unknownhint { font-size: 13px; color: var(--muted); margin: 6px 0 10px; }
 </style>
 </head>
@@ -319,16 +337,12 @@
         <div class="row-item" style="border-bottom:0"><div class="t"><b>おまとめセット</b><span>室外機＋防カビ・抗菌コート｜5,000円/台</span></div>
           <div class="ctr"><button type="button" data-k="omatome" data-d="-1" aria-label="おまとめセットを減らす">−</button><output id="o_omatome">0</output><button type="button" data-k="omatome" data-d="1" aria-label="おまとめセットを増やす">＋</button></div></div>
         <div class="est"><b>概算金額</b><div class="v">¥<span id="e_total">8,900</span><small> 円（税込・駐車場代別）</small></div></div>
+        <div class="worktime" id="workTime" hidden></div>
 
         <h3 style="margin-top:20px">2. ご予約情報を入力する</h3>
-        <label for="f_name">お名前（名字と名前） <small>必須</small></label><input type="text" id="f_name" name="name" autocomplete="off" placeholder="例：山田 太郎">
-        <label for="f_kana">ふりがな <small>必須</small></label><input type="text" id="f_kana" name="kana" autocomplete="off" placeholder="例：やまだ たろう">
-        <label for="f_phone">電話番号 <small>必須</small></label><input type="tel" id="f_phone" name="phone" inputmode="tel" autocomplete="off" placeholder="例：09012345678">
-        <label for="f_email">メールアドレス <small>必須（確認メールの送付先）</small></label>
-        <input type="email" id="f_email" name="email" autocomplete="off">
-        <p class="note mailnote">docomo・au・ソフトバンクのアドレスは届かないことがあります。Gmail・Yahoo!メールなどがおすすめです。</p>
-        <div class="g2">
-          <div><label for="f_area">エリア（都府県） <small>必須</small></label>
+        <label for="f_zip">郵便番号 <small>必須・数字7けた（ハイフンなしでも入ります）</small></label><input type="text" id="f_zip" name="zip" inputmode="numeric" autocomplete="off" placeholder="例：1234567">
+        <p class="note" id="zipNote" aria-live="polite">郵便番号を入れると、ご住所の途中までと、空いている日時が出ます。</p>
+        <div><label for="f_area">都道府県 <small>必須・郵便番号から自動で入ります</small></label>
             <select id="f_area" name="area">
               <option value="">選択してください</option>
               <optgroup label="関東"><option>東京</option><option>神奈川</option><option>埼玉</option><option>千葉</option></optgroup>
@@ -338,9 +352,7 @@
               <optgroup label="東北"><option>宮城</option></optgroup>
               <optgroup label="その他"><option>その他（備考にご記入ください）</option></optgroup>
             </select></div>
-          <div><label for="f_zip">郵便番号 <small>数字7けた</small></label><input type="text" id="f_zip" name="zip" inputmode="numeric" autocomplete="off" placeholder="例：1234567"></div>
-        </div>
-        <label for="f_address">ご住所 <small>必須</small></label><input type="text" id="f_address" name="address" autocomplete="off">
+        <label for="f_address">ご住所 <small>必須</small></label><input type="text" id="f_address" name="address" autocomplete="off" placeholder="番地・建物名・部屋番号まで">
         <label>お住まいのタイプ <small>必須</small></label>
         <div class="radios" id="housing"><label><input type="radio" name="housing" value="戸建て">戸建て</label><label><input type="radio" name="housing" value="マンション・アパート">マンション・アパート</label><label><input type="radio" name="housing" value="その他（店舗・事務所など）">その他（店舗・事務所など）</label></div>
         <div id="akiBox" class="akibox" aria-live="polite"></div>
@@ -362,7 +374,15 @@
           <label>作業日第三希望時間 <small class="req">必須</small></label>
           <div class="radios"><label><input type="radio" name="time3" value="9時〜12時" checked>9時〜12時</label><label><input type="radio" name="time3" value="12時〜15時">12時〜15時</label><label><input type="radio" name="time3" value="15時〜18時">15時〜18時</label><label><input type="radio" name="time3" value="上記以外で相談したい">上記以外で相談したい</label></div>
         </div>
-        <p class="note">※ご希望日での対応が難しい場合は、ご予約から48時間以内に、別の日程をご相談するご連絡をいたします。</p>
+        <p class="note datenote">※ご希望日での対応が難しい場合は、ご予約から48時間以内に、別の日程をご相談するご連絡をいたします。</p>
+        <div class="fx17faq" id="fx17faq" hidden></div>
+        <h3 style="margin-top:20px">3. お名前とご連絡先</h3>
+        <label for="f_name">お名前（名字と名前） <small>必須</small></label><input type="text" id="f_name" name="name" autocomplete="off" placeholder="例：山田 太郎">
+        <label for="f_kana">ふりがな <small>必須</small></label><input type="text" id="f_kana" name="kana" autocomplete="off" placeholder="例：やまだ たろう">
+        <label for="f_phone">電話番号 <small>必須</small></label><input type="tel" id="f_phone" name="phone" inputmode="tel" autocomplete="off" placeholder="例：09012345678">
+        <label for="f_email">メールアドレス <small>必須（確認メールの送付先）</small></label>
+        <input type="email" id="f_email" name="email" autocomplete="off">
+        <p class="note mailnote">docomo・au・ソフトバンクのアドレスは届かないことがあります。Gmail・Yahoo!メールなどがおすすめです。</p>
         <label for="f_payment">お支払い方法</label>
         <select id="f_payment" name="payment">
           <option value="onsite">作業当日にお支払い（現金）</option>
@@ -629,12 +649,12 @@
     aki.zip = zip; aki.need = need; aki.key = akiKey(); aki.loading = true; aki.msg = ''; akiRender();
     var p = AKI_URL
       ? akiGet('action=availability&zip=' + zip + '&units=' + c.units + '&auto=' + c.auto + '&tenkase=' + c.tenkase + '&amount=' + total())
-      : c.tenkase ? Promise.resolve({ ok: true, slots: [], note: '天井埋め込み（天カセ）は、担当が対応できるスタッフと日程を確かめてからご案内します。下の欄に希望日を書いてお送りください。' })
+      : c.tenkase ? Promise.resolve({ ok: true, slots: [], note: '天井埋め込み（天カセ）は、担当が対応できるスタッフと日程を確かめてからご案内します。「ほかの日を相談する」からご希望日をお送りください。' })
       : akiDemo(zip, need);
     p.then(function (o) {
       if (my !== aki.seq) return;
       aki.loading = false;
-      if (!o || !o.ok) { aki.slots = []; aki.msg = (o && o.error) || 'いま空きを読めません。下の欄に希望日を書いてお送りください。'; }
+      if (!o || !o.ok) { aki.slots = []; aki.msg = (o && o.error) || 'いま空きを読めません。「ほかの日を相談する」からご希望日をお送りください。'; }
       else { aki.slots = o.slots || []; aki.areaLabel = o.areaLabel || ''; aki.msg = o.note || ''; }
       aki.picks = aki.picks.filter(function (p) { return aki.slots.some(function (s) { return s.date === p.date && s.windowNo === p.windowNo && s.status === '○'; }); });
       aki.picked = aki.picks[0] || null;
@@ -643,7 +663,7 @@
       track('空き表示', (aki.slots.length ? '表あり' : '表なし') + ' 枠数:' + need);
     }, function () {
       if (my !== aki.seq) return;
-      aki.loading = false; aki.slots = []; aki.msg = 'いま空きを読めません。下の欄に希望日を書いてお送りください。'; akiRender();
+      aki.loading = false; aki.slots = []; aki.msg = 'いま空きを読めません。「ほかの日を相談する」からご希望日をお送りください。'; akiRender();
     });
   }
   // 「②12:00〜14:00」→「12:00〜14:00 の間に到着」（作業の時間と思われないように。11/25 三浦さん）
@@ -654,20 +674,26 @@
   function akiRender() {
     var box = $('akiBox'); if (!box) return;
     var use = akiUsingTable();
-    document.querySelectorAll('.bk .dateblk').forEach(function (b) { b.hidden = use; });
+    // 版17：年/月/日で選ぶ古い欄は、「ほかの日を相談する」を押した時だけ出す
+    document.querySelectorAll('.bk .dateblk, .bk .datenote').forEach(function (b) { b.hidden = !aki.manual; });
     var h = '<div class="akihead">空いている日時から選ぶ</div>';
     if (!AKI_URL) h += '<p class="akidemo">【試し】いまは作りものの空きです（本物のデスクとはまだつながっていません）</p>';
-    if (!aki.zip) h += '<p class="akihint">上の「郵便番号」（7けた）を入れると、その地域を回れるスタッフの空きが ○× で出ます。</p>';
+    if (!aki.zip) h += '<p class="akihint">郵便番号を入れると空きが出ます。</p>';
     else if (aki.loading) h += '<p class="akihint">空きを調べています…（10秒ほどかかることがあります）</p>';
     else if (!use) {
-      h += '<p class="akihint">' + esc(aki.msg || '') + '</p>';
-      if (aki.manual && aki.slots && aki.slots.length) h += '<button type="button" class="akilink" data-aki="back">○×の表にもどる</button>';
+      if (aki.manual) {
+        h += '<p class="akihint">下の欄に、ご希望の日を3つ書いてください。担当者よりご連絡します。</p>';
+        if (aki.slots && aki.slots.length) h += '<button type="button" class="akilink" data-aki="back">○×の表にもどる</button>';
+      } else {
+        h += '<p class="akihint">' + esc(aki.msg || '') + '</p><p class="akihint">この地域・この内容は、○×の表でご案内できません。下の「ほかの日を相談する」からご希望日をお送りください。</p>';
+        h += '<button type="button" class="akilink" data-aki="manual">ほかの日を相談する（希望日を3つ書く）</button>';
+      }
     } else {
       var dates = []; aki.slots.forEach(function (s) { if (dates.indexOf(s.date) < 0) dates.push(s.date); });
       var per = 7, pages = Math.ceil(dates.length / per); if (aki.page >= pages) aki.page = pages - 1;
       var shown = dates.slice(aki.page * per, aki.page * per + per), labels = [1, 2, 3].map(function (k) { var s = aki.slots.find(function (x) { return x.windowNo === k; }); return s ? s.label : ''; });
-      h += '<p class="akihint">' + esc(aki.areaLabel) + ' の空き（' + aki.need + '枠ぶんの作業）。○を押した順に、第1・第2・第3希望になります（第1希望だけでも送れます）。</p><p class="akiarrnote">表の時間は<b>スタッフがお宅に着く時間の目安</b>です。作業の時間ではありません。</p>';
-      h += '<table class="akitbl"><thead><tr><th>日付</th>' + labels.map(function (l) { var m = String(l).match(/^([①②③])?\s*(.*)$/); return '<th><span class="akiarr">到着</span><br>' + esc(m[2]).replace('〜', '〜<br>') + '</th>'; }).join('') + '</tr></thead><tbody>';
+      h += '<p class="akihint">' + esc(aki.areaLabel) + ' の空き（' + aki.need + '枠ぶんの作業）。○を押した順に、第1・第2・第3希望になります（第1希望だけでも送れます）。</p>';
+      h += '<table class="akitbl"><thead><tr><th>日付</th>' + labels.map(function (l) { var m = String(l).match(/^([①②③])?\s*(.*)$/); var end = fx17EndLabel(l); return '<th><span class="akiarr">到着 ' + esc(fx17ArriveShort(l)) + '</span>' + (end ? '<span class="akiend">終了目安<br>' + esc(end) + '</span>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>';
       shown.forEach(function (d) {
         var w = new Date(d + 'T00:00:00Z').getUTCDay();
         h += '<tr><th class="' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + akiDateLabel(d) + '</th>';
@@ -679,7 +705,8 @@
         h += '</tr>';
       });
       h += '</tbody></table><div class="akipager"><button type="button" data-aki="prev"' + (aki.page ? '' : ' disabled') + '>← 前の週</button><span>' + (aki.page + 1) + ' / ' + pages + '</span><button type="button" data-aki="next"' + (aki.page < pages - 1 ? '' : ' disabled') + '>次の週 →</button></div>';
-      h += '<p class="akinote"><b>表の時間は、スタッフがお宅に着く時間の目安です（作業の時間ではありません）。</b>○＝空きあり、×＝埋まり・お休み。担当が型番などを確かめてから、確定のご連絡をします。</p>';
+      h += '<p class="akinote">○＝空きあり、×＝埋まり・お休み。担当が型番などを確かめてから、確定のご連絡をします。</p>';
+      if (aki.picked && /15:00/.test(String(aki.picked.label || '')) && fx17EndLabel(aki.picked.label)) h += '<p class="akilate" id="akiLate">到着が18時近くになることがあります。終了の目安は' + esc(fx17EndLabel(aki.picked.label)) + 'です。</p>';
       if (aki.picks.length) h += '<div class="akipicked">' + aki.picks.map(function (p, i) { return '第' + (i + 1) + '希望：<b>' + akiDateLabel(p.date) + '</b> <span class="akiarr">' + esc(akiArrive(p.label)) + '</span>'; }).join('<br>') + (aki.picks.length < 3 ? '<br><small>第' + (aki.picks.length + 1) + '希望もあると、早く決まりやすくなります（任意）。もう一度押すと外れます。</small>' : '<br><small>もう一度押すと外れます。</small>') + '<br><small>第1希望の日時を、送ってから少しの間お取り置きします。第2・第3希望は、ほかの方が先に決まることがあります。</small></div>';
       h += '<button type="button" class="akilink" data-aki="manual">合う○が無い・ほかの日を相談する（希望日を3つ書く）</button>';
     }
@@ -721,8 +748,11 @@
     akiRender();
   }
   // 表を使っている時：第2・第3希望は聞かない。○を選んでいなければ止める
-  function akiSkip(id) { return akiUsingTable() && (id === 'date1' || id === 'date2' || id === 'date3'); }
-  function akiFormError() { return akiUsingTable() && !aki.picked ? { el: $('akiBox'), text: '空いている日時の ○ を1つ以上選んでください（合う○が無ければ「ほかの日を相談する」）。' } : null; }
+  function akiSkip(id) { return !aki.manual && (id === 'date1' || id === 'date2' || id === 'date3'); }
+  function akiFormError() {
+    if (aki.manual || aki.picked) return null;
+    return { el: $('akiBox'), text: akiUsingTable() ? '空いている日時の ○ を1つ以上選んでください（合う○が無ければ「ほかの日を相談する」）。' : '郵便番号を入れて空いている日時の○を選ぶか、「ほかの日を相談する」を押してください。' };
+  }
   function akiApply(data) {
     if (!akiUsingTable() || !aki.picked) return;
     if (!aki.memoId) { var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', m = 'AK-'; for (var i = 0; i < 8; i++) m += a.charAt(Math.floor(Math.random() * a.length)); aki.memoId = m; }
@@ -823,8 +853,8 @@
   }
 
   // ---------- テスト版だけ：12/5 のテストで出た意見の直し（必須の色・入力ミスの出し方・お掃除機能付きかわからない） ----------
-  var fx = { req: ['f_name', 'f_kana', 'f_phone', 'f_email', 'f_area', 'f_address', 'date1', 'date2', 'date3'] };
-  var FX_LABEL = { f_name: 'お名前', f_kana: 'ふりがな', f_phone: '電話番号', f_email: 'メールアドレス', f_area: 'エリア', f_zip: '郵便番号', f_address: 'ご住所', date1: '作業日第一希望', date2: '作業日第二希望', date3: '作業日第三希望' };
+  var fx = { req: ['f_zip', 'f_name', 'f_kana', 'f_phone', 'f_email', 'f_area', 'f_address', 'date1', 'date2', 'date3'] };
+  var FX_LABEL = { f_name: 'お名前', f_kana: 'ふりがな', f_phone: '電話番号', f_email: 'メールアドレス', f_area: '都道府県', f_zip: '郵便番号', f_address: 'ご住所', date1: '作業日第一希望', date2: '作業日第二希望', date3: '作業日第三希望' };
   function fxHan(s) { return String(s || '').replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }); }
   function fxDigits(s) { return fxHan(s).replace(/[^0-9]/g, ''); }
   // 1つの欄を調べる。良ければ ''、だめなら理由
@@ -835,8 +865,8 @@
     if (!v) return fx.req.indexOf(id) >= 0 ? FX_LABEL[id] + (el.tagName === 'SELECT' || el.type === 'date' ? 'を選んでください。' : 'を入力してください。') : '';
     if (id === 'f_phone') {
       var p = fxDigits(v);
-      if (p.length < 10 || p.length > 11) return '電話番号は数字10〜11けたで入力してください（いま ' + p.length + ' けたです）。';
-      if (p.charAt(0) !== '0') return '電話番号は 0 から始まる番号を入力してください。';
+      if (p.charAt(0) !== '0') return '電話番号は 0 から始まる番号を入力してください（例：09012345678）。';
+      if (p.length < 10 || p.length > 11) return '電話番号は 0 から始まる数字10〜11けたで入力してください（いま ' + p.length + ' けたです）。';
     }
     if (id === 'f_zip') { var z = fxDigits(v); if (z.length !== 7) return '郵便番号は数字7けたで入力してください（いま ' + z.length + ' けたです）。'; }
     if (id === 'f_email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return 'メールアドレスの形をご確認ください（例：name@example.com）。';
@@ -856,10 +886,12 @@
   function fxAll() {
     var list = [];
     if (st.units + st.tenkase < 1) list.push({ el: $('o_units').closest('.row-item'), text: 'エアコンの台数を選んでください。' });
-    ['f_name', 'f_kana', 'f_phone', 'f_email', 'f_area', 'f_zip', 'f_address'].forEach(function (id) { var t = fxFieldError(id); if (t) list.push({ el: $(id), text: t }); });
+    // 版17：画面の上から順（郵便番号 → 都道府県 → ご住所 → お住まい → 日時 → お名前…）
+    ['f_zip', 'f_area', 'f_address'].forEach(function (id) { var t = fxFieldError(id); if (t) list.push({ el: $(id), text: t }); });
     if (!document.querySelector('input[name=housing]:checked')) list.push({ el: $('housing'), text: 'お住まいのタイプを選んでください。' });
     var akiE = akiFormError(); if (akiE) list.push(akiE);
     ['date1', 'date2', 'date3'].forEach(function (id) { var t = fxFieldError(id); if (t) list.push({ el: $(id), text: t }); });
+    ['f_name', 'f_kana', 'f_phone', 'f_email'].forEach(function (id) { var t = fxFieldError(id); if (t) list.push({ el: $(id), text: t }); });
     if (!document.querySelector('input[name=pet]:checked')) list.push({ el: $('pet'), text: 'ペットの有無を選んでください。' });
     return list;
   }
@@ -921,6 +953,104 @@
   function fxMailNote() {
     var line = CONFIG.LINE_URL ? '<a href="' + esc(CONFIG.LINE_URL) + '" target="_blank" rel="noopener">公式LINE</a>' : '公式LINE【公式LINEのURL】';
     return '<span class="mail2note">確認メールを2通お送りします。1通目が届いて2通目が見当たらない時は、迷惑メールフォルダをご確認ください。2通目に金額・作業日・お問い合わせ先が書いてあります。それでも見つからない時は' + line + 'からご連絡ください。</span>';
+  }
+
+  // ---------- テスト版だけ：版17（12/5 テストの直し。郵便番号から住所・送信中の表示・完了画面・作業の目安時間） ----------
+  // 設定の値。送り元のアドレスはまだ決まっていないので空（空のあいだは、その行を出さない）。
+  // 目安の分数は仮の値（三浦さんに確認中）。いまは送信後の質問コーナー（welcome/thanks.js の A02）と同じ数字にしてある
+  var FX17 = {
+    MAIL_FROM: '',
+    WORK_MIN: { normal: [60, 90], auto: [90, 120], set3: 15, omatome: 10, coat: 10, outdoor: 10, drain: 10 },
+    ARRIVE: { '9時〜12時': [480, 540], '12時〜15時': [720, 840], '15時〜18時': [900, 1080] }
+  };
+  var fx17 = { zipDone: '', auto: '', t0: 0, timer: null, lastSec: 0 };
+  // 4. 郵便番号7けた → 都道府県・市区町村・町名まで自動で入れる（空きの表は aki-part.js が同じ入力で出す）
+  function fx17Zip() {
+    var z = akiZipNow(), note = $('zipNote');
+    if (!z) { fx17.zipDone = ''; if (note) note.textContent = '郵便番号を入れると、ご住所の途中までと、空いている日時が出ます。'; return; }
+    if (z === fx17.zipDone) return;
+    fx17.zipDone = z;
+    akiJsonp('https://zipcloud.ibsnet.co.jp/api/search?zipcode=' + z).then(function (o) {
+      if (akiZipNow() !== z) return;
+      var r = o && o.results && o.results[0];
+      if (!r) { note.textContent = 'この郵便番号が見つかりませんでした。数字をご確認ください。'; return; }
+      var core = r.address1.replace(/[都府県]$/, ''), sel = $('f_area'), hit = '';
+      Array.prototype.slice.call(sel.options).forEach(function (op) { if (op.value === core) hit = core; });
+      sel.value = hit || 'その他（備考にご記入ください）';
+      var a = r.address1 + r.address2 + r.address3, cur = ($('f_address').value || '').trim();
+      if (!cur || cur === fx17.auto) $('f_address').value = a;
+      fx17.auto = a;
+      note.textContent = '「' + a + '」まで入れました。続きの番地・建物名・部屋番号を入力してください。';
+      fxMark(sel, ''); fxMark($('f_address'), '');
+    }, function () { note.textContent = '住所を自動で入れられませんでした。都道府県とご住所を入力してください。'; });
+  }
+  // 6. 作業の目安時間（台数・お掃除機能付き・オプションから）。[短い方, 長い方]（分）。壁掛けが0台なら null
+  function fx17Work() {
+    var W = FX17.WORK_MIN, auto = Math.min(st.auto || 0, st.units || 0), normal = (st.units || 0) - auto;
+    if (!normal && !auto) return null;
+    var add = 0; ['set3', 'omatome', 'coat', 'outdoor', 'drain'].forEach(function (k) { add += (st[k] || 0) * W[k]; });
+    return [normal * W.normal[0] + auto * W.auto[0] + add, normal * W.normal[1] + auto * W.auto[1] + add];
+  }
+  function fx17Hm(min) { var h = Math.floor(min / 60), m = min % 60; return (h ? h + '時間' : '') + (m || !h ? m + '分' : ''); }
+  function fx17Clock(min) { var h = Math.floor(min / 60), m = min % 60; return h + '時' + (m === 30 ? '半' : m ? m + '分' : ''); }
+  function fx17Window(label) { var m = String(label || '').match(/(\d{1,2}):(\d{2})\s*〜\s*(\d{1,2}):(\d{2})/); return m ? [m[1] * 60 + +m[2], m[3] * 60 + +m[4]] : null; }
+  // 8. ○×の表の見出し：「到着 8〜9時」と「終了目安 ○時ごろ」（いちばん遅く着いて、長い方の作業時間で終わる時刻。駐車場の答えの終わりと同じ数字）
+  function fx17ArriveShort(label) { var w = fx17Window(label); return w ? fx17Clock(w[0]).replace(/時$/, '') + '〜' + fx17Clock(w[1]) : String(label || '').replace(/^[①②③]\s*/, ''); }
+  function fx17EndLabel(label) { var w = fx17Window(label), k = fx17Work(); return w && k ? fx17Clock(w[1] + k[1]) + 'ごろ' : ''; }
+  // 第1希望の「到着の時間の幅」[早い方, 遅い方]（0時からの分）。まだ選んでいなければ null
+  function fx17Arrive() {
+    if (!aki.manual && aki.picked) {
+      return fx17Window(aki.picked.label);
+    }
+    if (aki.manual && $('date1').value) { var r = document.querySelector('input[name=time1]:checked'); return (r && FX17.ARRIVE[r.value]) || null; }
+    return null;
+  }
+  function fx17RenderTime() {
+    var w = fx17Work(), box = $('workTime'), faq = $('fx17faq'); if (!box || !faq) return;
+    var ten = st.tenkase ? '天井埋め込み（天カセ）の分は、機種で変わるので担当者よりご案内します。' : '';
+    if (!w) { box.innerHTML = ten ? '<b>作業時間の目安</b>' + esc(ten) : ''; box.hidden = !ten; faq.hidden = true; return; }
+    var span = fx17Hm(w[0]) + '〜' + fx17Hm(w[1]), a = fx17Arrive();
+    box.hidden = false;
+    box.innerHTML = '<b>作業時間の目安</b><span class="v" id="workSpan">' + span + '</span><small>スタッフ1名で伺う目安です。機種や設置の状況で長くなることがあります。' + esc(ten) + '</small>';
+    var end = a ? fx17Clock(a[0] + w[0]) + 'ごろ〜' + fx17Clock(a[1] + w[1]) + 'ごろ' : '', park = a ? fx17Clock(a[0]) + ' から ' + fx17Clock(a[1] + w[1]) + ' ごろまで' : '';
+    faq.hidden = false;
+    faq.innerHTML = '<b class="h">よくある質問（いまの台数と日時での答え）</b>'
+      + '<p class="q">作業は何分くらいかかりますか？</p><p class="a">だいたい <b id="faqSpan">' + span + '</b> です。' + esc(ten) + '</p>'
+      + '<p class="q">何時ごろ終わりますか？</p><p class="a">' + (a ? '第1希望の時間帯だと、到着は ' + fx17Clock(a[0]) + '〜' + fx17Clock(a[1]) + ' のあいだ、終わるのは <b id="faqEnd">' + end + '</b> の目安です（いちばん遅い場合で ' + fx17Clock(a[1] + w[1]) + 'ごろ）。' : '日時を選ぶと、終わる時間の目安が出ます。') + '</p>'
+      + '<p class="q">駐車場は何時から何時まで用意すればいい？</p><p class="a">' + (a ? '来客用駐車場を予約する時も、コインパーキングを使う時も、<b id="faqPark">' + park + '</b> を見ておいてください。' : '日時を選ぶと、用意する時間の目安が出ます。来客用駐車場もコインパーキングも、到着のいちばん早い時間から、終わるいちばん遅い時間までが目安です。') + 'コインパーキングの料金は、実費を別にいただきます。</p>';
+  }
+  var renderEst17Old = renderEst;
+  renderEst = function () { renderEst17Old(); if (aki.slots && aki.slots.length && !aki.loading) akiRender(); else fx17RenderTime(); };
+  var akiRender17Old = akiRender;
+  akiRender = function () { akiRender17Old(); fx17RenderTime(); };
+  // 2. 送信中：押した瞬間に大きく知らせる（ボタンは本番と同じく押せなくなる）。かかった秒数を測る
+  function fx17SendStart(btn) {
+    btn.textContent = '送っています。そのままお待ちください';
+    fx17.t0 = Date.now();
+    var b = $('fx17sending');
+    if (!b) { b = document.createElement('div'); b.id = 'fx17sending'; b.className = 'fx17sending'; b.setAttribute('role', 'status'); b.setAttribute('aria-live', 'polite'); btn.parentNode.insertBefore(b, btn.nextSibling); }
+    var tick = function () { b.textContent = '送っています。そのままお待ちください（' + Math.floor((Date.now() - fx17.t0) / 1000) + '秒）。画面を閉じたり、もう一度押したりしないでください。'; };
+    tick(); b.hidden = false; clearInterval(fx17.timer); fx17.timer = setInterval(tick, 1000);
+  }
+  function fx17SendEnd(ok) {
+    clearInterval(fx17.timer);
+    var b = $('fx17sending'); if (b) b.hidden = true;
+    fx17.lastSec = fx17.t0 ? Math.round((Date.now() - fx17.t0) / 100) / 10 : 0;
+    window.__lastSendSec = fx17.lastSec;
+    track('送信にかかった秒', (ok ? '完了 ' : '失敗 ') + fx17.lastSec);
+  }
+  // 3. 完了画面：受付番号を大きく・いつ何で連絡が来るか・送り元のアドレス（設定が空のあいだは出さない）
+  function fx17Done(id) {
+    var from = FX17.MAIL_FROM ? '<br>送り元のアドレス：<b>' + esc(FX17.MAIL_FROM) + '</b>（このアドレスからのメールを受け取れるようにしておいてください）' : '';
+    return '<span class="doneidlabel">受付番号</span><b class="doneid" id="doneId">' + esc(id) + '</b>'
+      + '<span class="donecontact"><b>48時間以内に、メールでご連絡します。</b>' + from + '</span>'
+      + '作業日は、担当者よりご連絡のうえ確定します。' + fxMailNote()
+      + (fx17.lastSec ? '<small class="sendsec">【テスト】送信にかかった時間：' + fx17.lastSec + '秒</small>' : '');
+  }
+  function fx17Init() {
+    $('f_zip').addEventListener('input', fx17Zip);
+    $('form').addEventListener('change', fx17RenderTime);
+    fx17RenderTime();
   }
 
   // ---------- 画面 ----------
@@ -1057,7 +1187,7 @@
     renderEst();
   }
   document.querySelectorAll('input[name=pet]').forEach(function (r) { r.addEventListener('change', function () { $('petCountRow').hidden = !(r.checked && r.value === 'あり'); }); });
-  akiInit(); fxInit();
+  akiInit(); fxInit(); fx17Init();
   $('f_nominate').addEventListener('change', function () { $('nominateRow').hidden = !$('f_nominate').checked; renderEst(); });
   // 作業希望日は明後日以降（日本時間）
   (function () {
@@ -1183,7 +1313,7 @@
       total: total(), normal_total: total(), submitted_at: new Date().toISOString(), page: location.href,
       src: 'welcome-test' + (cfg.source ? '?' + cfg.source : '')
     });
-    btn.disabled = true; btn.textContent = '送信中…'; $('formMsg').hidden = true;
+    btn.disabled = true; fx17SendStart(btn); $('formMsg').hidden = true;
     testSend(data)
       .then(function (r) { return r.text(); })
       .then(function (txt) {
@@ -1194,7 +1324,8 @@
         track('申込完了', '台数:' + st.units + (st.tenkase ? ' 天カセ:' + st.tenkase : '') + ' 概算:' + total() + (ref ? ' 紹介コードあり' : '') + (rid ? ' 受付:' + rid : ''));
         adConversion(total(), rid);
         hideAll();
-        $('doneMsg').innerHTML = '受付番号 <b>' + esc(j.id) + '</b><br>作業日は担当者よりご連絡のうえ確定します。' + fxMailNote();
+        fx17SendEnd(true);
+        $('doneMsg').innerHTML = fx17Done(j.id);
         testShowSent();
         $('waitPanel').hidden = false;
         // 受付番号が読めたときだけ、案内係チャットへ（紹介リンクは会話の最後にキャラが渡す）
@@ -1204,6 +1335,7 @@
       .catch(function (err) {
         $('formMsg').textContent = err && err.akiMsg ? err.message : '送信できませんでした。☎080-4177-2272 までご連絡ください。（' + err.message + '）';
         $('formMsg').hidden = false;
+        fx17SendEnd(false);
         btn.disabled = false; btn.textContent = 'この内容で予約する';
       });
   });

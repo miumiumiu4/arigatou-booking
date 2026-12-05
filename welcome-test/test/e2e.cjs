@@ -24,6 +24,7 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
     testRecv.push(body);
     return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, id: 'T1109-001' }) });
   });
+  await page.route(/zipcloud\.ibsnet\.co\.jp/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: new URL(r.request().url()).searchParams.get('callback') + '(' + JSON.stringify({ status: 200, results: [{ address1: '東京都', address2: '千代田区', address3: '千代田' }] }) + ');' }));
   const snap = async n => { if (shots) await page.screenshot({ path: path.join(shots, n + '.png'), fullPage: n.includes('form') || n.includes('done') }); };
 
   await page.goto(url + '?src=klp');
@@ -44,7 +45,13 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   const d = new Date(Date.now() + 9 * 3600e3 + 5 * 864e5).toISOString().slice(0, 10);
   await page.fill('#f_name', 'テスト'); await page.fill('#f_kana', 'てすと');
   await page.fill('#f_phone', '0000000000'); await page.fill('#f_email', 'test@example.com');
-  await page.selectOption('#f_area', '東京'); await page.fill('#f_address', 'テスト');
+  // 版17：郵便番号から都道府県とご住所が入る。年/月/日の欄は「ほかの日を相談する」を押すまで出ない
+  assert.equal(await page.locator('#date1').isVisible(), false, '郵便番号の前に年/月/日の欄を出さない');
+  await page.fill('#f_zip', '1000001');
+  await page.locator('.akitbl').waitFor();
+  assert.equal(await page.inputValue('#f_area'), '東京'); assert.equal(await page.inputValue('#f_address'), '東京都千代田区千代田');
+  await page.fill('#f_address', '東京都千代田区千代田1-1');
+  await page.getByRole('button', { name: /ほかの日を相談する/ }).click();
   await page.check('input[name=housing][value="戸建て"]');
   for (const n of ['date1', 'date2', 'date3']) await page.fill('#' + n, d);
   await page.check('input[name=pet][value="なし"]');

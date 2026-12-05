@@ -88,12 +88,12 @@
     aki.zip = zip; aki.need = need; aki.key = akiKey(); aki.loading = true; aki.msg = ''; akiRender();
     var p = AKI_URL
       ? akiGet('action=availability&zip=' + zip + '&units=' + c.units + '&auto=' + c.auto + '&tenkase=' + c.tenkase + '&amount=' + total())
-      : c.tenkase ? Promise.resolve({ ok: true, slots: [], note: '天井埋め込み（天カセ）は、担当が対応できるスタッフと日程を確かめてからご案内します。下の欄に希望日を書いてお送りください。' })
+      : c.tenkase ? Promise.resolve({ ok: true, slots: [], note: '天井埋め込み（天カセ）は、担当が対応できるスタッフと日程を確かめてからご案内します。「ほかの日を相談する」からご希望日をお送りください。' })
       : akiDemo(zip, need);
     p.then(function (o) {
       if (my !== aki.seq) return;
       aki.loading = false;
-      if (!o || !o.ok) { aki.slots = []; aki.msg = (o && o.error) || 'いま空きを読めません。下の欄に希望日を書いてお送りください。'; }
+      if (!o || !o.ok) { aki.slots = []; aki.msg = (o && o.error) || 'いま空きを読めません。「ほかの日を相談する」からご希望日をお送りください。'; }
       else { aki.slots = o.slots || []; aki.areaLabel = o.areaLabel || ''; aki.msg = o.note || ''; }
       aki.picks = aki.picks.filter(function (p) { return aki.slots.some(function (s) { return s.date === p.date && s.windowNo === p.windowNo && s.status === '○'; }); });
       aki.picked = aki.picks[0] || null;
@@ -102,7 +102,7 @@
       track('空き表示', (aki.slots.length ? '表あり' : '表なし') + ' 枠数:' + need);
     }, function () {
       if (my !== aki.seq) return;
-      aki.loading = false; aki.slots = []; aki.msg = 'いま空きを読めません。下の欄に希望日を書いてお送りください。'; akiRender();
+      aki.loading = false; aki.slots = []; aki.msg = 'いま空きを読めません。「ほかの日を相談する」からご希望日をお送りください。'; akiRender();
     });
   }
   // 「②12:00〜14:00」→「12:00〜14:00 の間に到着」（作業の時間と思われないように。11/25 三浦さん）
@@ -113,20 +113,26 @@
   function akiRender() {
     var box = $('akiBox'); if (!box) return;
     var use = akiUsingTable();
-    document.querySelectorAll('.bk .dateblk').forEach(function (b) { b.hidden = use; });
+    // 版17：年/月/日で選ぶ古い欄は、「ほかの日を相談する」を押した時だけ出す
+    document.querySelectorAll('.bk .dateblk, .bk .datenote').forEach(function (b) { b.hidden = !aki.manual; });
     var h = '<div class="akihead">空いている日時から選ぶ</div>';
     if (!AKI_URL) h += '<p class="akidemo">【試し】いまは作りものの空きです（本物のデスクとはまだつながっていません）</p>';
-    if (!aki.zip) h += '<p class="akihint">上の「郵便番号」（7けた）を入れると、その地域を回れるスタッフの空きが ○× で出ます。</p>';
+    if (!aki.zip) h += '<p class="akihint">郵便番号を入れると空きが出ます。</p>';
     else if (aki.loading) h += '<p class="akihint">空きを調べています…（10秒ほどかかることがあります）</p>';
     else if (!use) {
-      h += '<p class="akihint">' + esc(aki.msg || '') + '</p>';
-      if (aki.manual && aki.slots && aki.slots.length) h += '<button type="button" class="akilink" data-aki="back">○×の表にもどる</button>';
+      if (aki.manual) {
+        h += '<p class="akihint">下の欄に、ご希望の日を3つ書いてください。担当者よりご連絡します。</p>';
+        if (aki.slots && aki.slots.length) h += '<button type="button" class="akilink" data-aki="back">○×の表にもどる</button>';
+      } else {
+        h += '<p class="akihint">' + esc(aki.msg || '') + '</p><p class="akihint">この地域・この内容は、○×の表でご案内できません。下の「ほかの日を相談する」からご希望日をお送りください。</p>';
+        h += '<button type="button" class="akilink" data-aki="manual">ほかの日を相談する（希望日を3つ書く）</button>';
+      }
     } else {
       var dates = []; aki.slots.forEach(function (s) { if (dates.indexOf(s.date) < 0) dates.push(s.date); });
       var per = 7, pages = Math.ceil(dates.length / per); if (aki.page >= pages) aki.page = pages - 1;
       var shown = dates.slice(aki.page * per, aki.page * per + per), labels = [1, 2, 3].map(function (k) { var s = aki.slots.find(function (x) { return x.windowNo === k; }); return s ? s.label : ''; });
-      h += '<p class="akihint">' + esc(aki.areaLabel) + ' の空き（' + aki.need + '枠ぶんの作業）。○を押した順に、第1・第2・第3希望になります（第1希望だけでも送れます）。</p><p class="akiarrnote">表の時間は<b>スタッフがお宅に着く時間の目安</b>です。作業の時間ではありません。</p>';
-      h += '<table class="akitbl"><thead><tr><th>日付</th>' + labels.map(function (l) { var m = String(l).match(/^([①②③])?\s*(.*)$/); return '<th><span class="akiarr">到着</span><br>' + esc(m[2]).replace('〜', '〜<br>') + '</th>'; }).join('') + '</tr></thead><tbody>';
+      h += '<p class="akihint">' + esc(aki.areaLabel) + ' の空き（' + aki.need + '枠ぶんの作業）。○を押した順に、第1・第2・第3希望になります（第1希望だけでも送れます）。</p>';
+      h += '<table class="akitbl"><thead><tr><th>日付</th>' + labels.map(function (l) { var m = String(l).match(/^([①②③])?\s*(.*)$/); var end = fx17EndLabel(l); return '<th><span class="akiarr">到着 ' + esc(fx17ArriveShort(l)) + '</span>' + (end ? '<span class="akiend">終了目安<br>' + esc(end) + '</span>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>';
       shown.forEach(function (d) {
         var w = new Date(d + 'T00:00:00Z').getUTCDay();
         h += '<tr><th class="' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + akiDateLabel(d) + '</th>';
@@ -138,7 +144,8 @@
         h += '</tr>';
       });
       h += '</tbody></table><div class="akipager"><button type="button" data-aki="prev"' + (aki.page ? '' : ' disabled') + '>← 前の週</button><span>' + (aki.page + 1) + ' / ' + pages + '</span><button type="button" data-aki="next"' + (aki.page < pages - 1 ? '' : ' disabled') + '>次の週 →</button></div>';
-      h += '<p class="akinote"><b>表の時間は、スタッフがお宅に着く時間の目安です（作業の時間ではありません）。</b>○＝空きあり、×＝埋まり・お休み。担当が型番などを確かめてから、確定のご連絡をします。</p>';
+      h += '<p class="akinote">○＝空きあり、×＝埋まり・お休み。担当が型番などを確かめてから、確定のご連絡をします。</p>';
+      if (aki.picked && /15:00/.test(String(aki.picked.label || '')) && fx17EndLabel(aki.picked.label)) h += '<p class="akilate" id="akiLate">到着が18時近くになることがあります。終了の目安は' + esc(fx17EndLabel(aki.picked.label)) + 'です。</p>';
       if (aki.picks.length) h += '<div class="akipicked">' + aki.picks.map(function (p, i) { return '第' + (i + 1) + '希望：<b>' + akiDateLabel(p.date) + '</b> <span class="akiarr">' + esc(akiArrive(p.label)) + '</span>'; }).join('<br>') + (aki.picks.length < 3 ? '<br><small>第' + (aki.picks.length + 1) + '希望もあると、早く決まりやすくなります（任意）。もう一度押すと外れます。</small>' : '<br><small>もう一度押すと外れます。</small>') + '<br><small>第1希望の日時を、送ってから少しの間お取り置きします。第2・第3希望は、ほかの方が先に決まることがあります。</small></div>';
       h += '<button type="button" class="akilink" data-aki="manual">合う○が無い・ほかの日を相談する（希望日を3つ書く）</button>';
     }
@@ -180,8 +187,11 @@
     akiRender();
   }
   // 表を使っている時：第2・第3希望は聞かない。○を選んでいなければ止める
-  function akiSkip(id) { return akiUsingTable() && (id === 'date1' || id === 'date2' || id === 'date3'); }
-  function akiFormError() { return akiUsingTable() && !aki.picked ? { el: $('akiBox'), text: '空いている日時の ○ を1つ以上選んでください（合う○が無ければ「ほかの日を相談する」）。' } : null; }
+  function akiSkip(id) { return !aki.manual && (id === 'date1' || id === 'date2' || id === 'date3'); }
+  function akiFormError() {
+    if (aki.manual || aki.picked) return null;
+    return { el: $('akiBox'), text: akiUsingTable() ? '空いている日時の ○ を1つ以上選んでください（合う○が無ければ「ほかの日を相談する」）。' : '郵便番号を入れて空いている日時の○を選ぶか、「ほかの日を相談する」を押してください。' };
+  }
   function akiApply(data) {
     if (!akiUsingTable() || !aki.picked) return;
     if (!aki.memoId) { var a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', m = 'AK-'; for (var i = 0; i < 8; i++) m += a.charAt(Math.floor(Math.random() * a.length)); aki.memoId = m; }
