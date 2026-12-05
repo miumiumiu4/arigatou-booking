@@ -85,12 +85,12 @@ async function expectFail(browser, name, answers) {
   // 11/30：入力の確かめの案内は、その欄を直したら消える
   {
     const m = await scene(browser, '案内', [{ ok: true, jobId: 'C999-R270104-0043' }], { skipArea: true });
-    await m.page.locator('#formMsg').filter({ hasText: 'エリアを入力してください。' }).waitFor();
+    await m.page.locator('#formMsg').filter({ hasText: 'エリアを選んでください。' }).waitFor();
     await m.page.selectOption('#f_area', '神奈川');
     await m.page.waitForFunction(() => document.getElementById('formMsg').hidden);
     assert.equal(m.holds.length, 0, '案内が出た時は送っていない');
     await m.ctx.close();
-    console.log('ok エリアを選び直すと「エリアを入力してください。」が消える');
+    console.log('ok エリアを選び直すと「エリアを選んでください。」が消える');
   }
   // 上限（daily_max）は送り直さずに案内（2回目を待たない）
   const d = await scene(browser, '上限', [{ ok: false, error: 'daily_max', message: '本日の受付数がいっぱいになりました' }]);

@@ -15,6 +15,7 @@ if (AKI_URL && (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exe
   throw new Error('config.json の AKI_URL がおかしい: ' + AKI_URL);
 }
 function PROD_GAS_RE() { return /https:\/\/script\.google\.com\/macros\/s\/AKfycbwzgjuZ_[A-Za-z0-9_-]+\/exec/; }
+const FIX_PART = readFileSync(join(here, 'fix1205-part.js'), 'utf8');
 const AKI_PART = readFileSync(join(here, 'aki-part.js'), 'utf8').replace('__AKI_URL__', JSON.stringify(AKI_URL)).replace('__AKI_PROD_RE__', PROD_GAS_RE().toString());
 const PROD_GAS = /https:\/\/script\.google\.com\/macros\/s\/AKfycbwzgjuZ_[A-Za-z0-9_-]+\/exec/;
 if (TEST_GAS_URL && (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(TEST_GAS_URL) || PROD_GAS.test(TEST_GAS_URL))) {
@@ -48,6 +49,19 @@ const BAND_CSS = `
   .bk .akitbl thead th .akiarr { font-size: 12px; }
   .bk .akipicked { background: #fdeee2; border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 14px; }
   .bk .akilink { display: block; width: 100%; margin-top: 8px; background: none; border: 1px dashed #4a90d9; color: #1c5fa8; border-radius: 8px; padding: 8px; font-size: 13px; }
+  /* 12/5 テストの意見：必須の色・入力ミスの出し方（テスト版だけ） */
+  .bk .fxmust { background: #fffbe0; }
+  .bk .fxmustbox { background: #fffbe0; border-radius: 10px; padding: 8px 10px; }
+  .bk label small.req { margin-left: 2px; }
+  .bk .fxbad, .bk .fxmust.fxbad { border: 2px solid #e03131 !important; background: #fff5f5; }
+  .bk .radios.fxbad, .bk .row-item.fxbad { border-radius: 10px; padding: 6px 8px; }
+  .bk .fxerr { color: #e03131; font-weight: 700; font-size: 14px; margin: 4px 0 0; }
+  @keyframes fxblink { 0%, 100% { box-shadow: 0 0 0 0 rgba(224,49,49,0); } 50% { box-shadow: 0 0 0 5px rgba(224,49,49,.75); } }
+  .bk .fxblink { animation: fxblink .6s ease-in-out 3; }
+  .bk .unknownrow { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; padding: 10px 12px; border: 2px solid #e8590c; border-radius: 10px; background: #fff7f0; font-weight: 700; font-size: 15px; }
+  .bk .unknownrow input { width: 22px; height: 22px; padding: 0; flex: 0 0 auto; margin-top: 1px; accent-color: #e8590c; }
+  .bk .unknownnote { background: #fff4e6; border-left: 4px solid #c2410c; padding: 8px 10px; margin: 6px 0 0; font-size: 14px; }
+  .bk .unknownhint { font-size: 13px; color: var(--muted); margin: 6px 0 10px; }
 `;
 const MODE = TEST_GAS_URL ? '送った内容は【テスト】のシートに入ります。本番の予約台帳には入りません。' : '送っても、どこにも保存されません（画面で確かめるだけ）。本番の予約台帳には入りません。';
 const BAND = `<div class="testband" role="note">テスト用のページです<small>${MODE}確認メールも届きません。</small></div>\n  `;
@@ -99,7 +113,7 @@ const R = [
   ["src: 'welcome' + (cfg.source", "src: 'welcome-test' + (cfg.source", 1],
   ["fetch(CONFIG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })", 'testSend(data)', 1],
   ["$('waitPanel').hidden = false;", "testShowSent();\n        $('waitPanel').hidden = false;", 1],
-  ["  // ---------- 画面 ----------", FAKE + AKI_PART + "\n  // ---------- 画面 ----------", 1],
+  ["  // ---------- 画面 ----------", FAKE + AKI_PART + FIX_PART + "\n  // ---------- 画面 ----------", 1],
   // テストの受付番号（T…）でも、本番と同じく紹介リンクの箱を出す
   ['if (/^R\\d{4}-\\d+$/.test(String(j.id)))', 'if (/^[RT]\\d{4}-(TEST)?\\d+$/.test(String(j.id)))', 1],
   ["<br>確認メールをお送りしました。作業日", "<br>（テスト版なので確認メールは届きません）作業日", 1],
@@ -109,6 +123,20 @@ const R = [
   // 仮押さえ（aki-part.js）が失敗した時は、その案内だけを出す（電話番号の文に混ぜない）。送信ボタンは今までどおり戻る
   ["$('formMsg').textContent = '送信できませんでした。☎080-4177-2272 までご連絡ください。（' + err.message + '）';",
    "$('formMsg').textContent = err && err.akiMsg ? err.message : '送信できませんでした。☎080-4177-2272 までご連絡ください。（' + err.message + '）';", 1],
+  // ---- 12/5 テストで出た意見の直し（テスト版だけ。本番 welcome/ は変えない） ----
+  // 1. 名前と電話を横に並べない（電話の欄に下の名前を入れた方がいた）。お名前→ふりがな→電話→メールを1行に1つずつ
+  ['        <div class="g2">\n          <div><label for="f_name">お名前 <small>必須</small></label><input type="text" id="f_name" name="name" autocomplete="off"></div>\n          <div><label for="f_phone">電話番号 <small>必須</small></label><input type="tel" id="f_phone" name="phone" autocomplete="off"></div>\n        </div>\n        <label for="f_kana">ふりがな <small>必須</small></label><input type="text" id="f_kana" name="kana" autocomplete="off">\n',
+   '        <label for="f_name">お名前（名字と名前） <small>必須</small></label><input type="text" id="f_name" name="name" autocomplete="off" placeholder="例：山田 太郎">\n        <label for="f_kana">ふりがな <small>必須</small></label><input type="text" id="f_kana" name="kana" autocomplete="off" placeholder="例：やまだ たろう">\n        <label for="f_phone">電話番号 <small>必須</small></label><input type="tel" id="f_phone" name="phone" inputmode="tel" autocomplete="off" placeholder="例：09012345678">\n', 1],
+  ['<div><label for="f_zip">郵便番号</label><input type="text" id="f_zip" name="zip" inputmode="numeric" autocomplete="off"></div>', '<div><label for="f_zip">郵便番号 <small>数字7けた</small></label><input type="text" id="f_zip" name="zip" inputmode="numeric" autocomplete="off" placeholder="例：1234567"></div>', 1],
+  ["  akiInit();\n  $('f_nominate')", "  akiInit(); fxInit();\n  $('f_nominate')", 1],
+  // 3. 入力ミス：いちばん上のミスの欄を点滅（調べ方は fix1205-part.js）
+  ["      bad.el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });", "      fxBlink(bad.el);\n      bad.el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });", 1],
+  // 4. 連絡の目安（48時間以内）。日程の再調整の文も同じ目安にそろえる
+  ['作業日はご予約から5営業日以内に担当者よりご連絡し確定します。ご希望日での対応が難しい場合は、1〜2日以内に日程再調整のご連絡をいたします。', 'ご予約から48時間以内に、担当者より作業日のご連絡をいたします。ご希望日での対応が難しい場合も、同じ48時間以内のご連絡のなかで、別の日程をご相談いたします。', 1],
+  ['<p class="note">※ご希望日での対応が難しい場合は、1〜2日以内に日程再調整のご連絡をいたします。</p>', '<p class="note">※ご希望日での対応が難しい場合は、ご予約から48時間以内に、別の日程をご相談するご連絡をいたします。</p>', 1],
+  // 5. お掃除機能付きかわからない
+  ['aria-label="うち、お掃除機能付きを増やす">＋</button></div></div>\n', 'aria-label="うち、お掃除機能付きを増やす">＋</button></div></div>\n        <label class="unknownrow" for="f_autoUnknown"><input type="checkbox" id="f_autoUnknown" name="auto_unknown" value="1">お掃除機能付きかわからない</label>\n        <div class="unknownnote" id="autoUnknownNote" hidden>概算は、高い方（お掃除機能付き）で出しています。当日、通常タイプとわかったら料金は下がります。</div>\n        <p class="unknownhint">見分け方：エアコン本体の側面か下の面に貼ってあるシールに、型式番号（例：AN22XXX）が書いてあります。下の「メーカー名と型式番号」の欄に書いていただければ、担当者がお調べします。リモコンに「フィルターお掃除」「手動お掃除」のボタンがあれば、お掃除機能付きです。</p>\n', 1],
+  ["    note = fromLine() + '\\n' + note;", "    note = fxUnknownNote() + fromLine() + '\\n' + note;", 1],
 ];
 
 let out = src;

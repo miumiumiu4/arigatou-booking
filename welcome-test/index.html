@@ -251,6 +251,19 @@
   .bk .akitbl thead th .akiarr { font-size: 12px; }
   .bk .akipicked { background: #fdeee2; border-radius: 8px; padding: 8px 10px; margin-top: 8px; font-size: 14px; }
   .bk .akilink { display: block; width: 100%; margin-top: 8px; background: none; border: 1px dashed #4a90d9; color: #1c5fa8; border-radius: 8px; padding: 8px; font-size: 13px; }
+  /* 12/5 テストの意見：必須の色・入力ミスの出し方（テスト版だけ） */
+  .bk .fxmust { background: #fffbe0; }
+  .bk .fxmustbox { background: #fffbe0; border-radius: 10px; padding: 8px 10px; }
+  .bk label small.req { margin-left: 2px; }
+  .bk .fxbad, .bk .fxmust.fxbad { border: 2px solid #e03131 !important; background: #fff5f5; }
+  .bk .radios.fxbad, .bk .row-item.fxbad { border-radius: 10px; padding: 6px 8px; }
+  .bk .fxerr { color: #e03131; font-weight: 700; font-size: 14px; margin: 4px 0 0; }
+  @keyframes fxblink { 0%, 100% { box-shadow: 0 0 0 0 rgba(224,49,49,0); } 50% { box-shadow: 0 0 0 5px rgba(224,49,49,.75); } }
+  .bk .fxblink { animation: fxblink .6s ease-in-out 3; }
+  .bk .unknownrow { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; padding: 10px 12px; border: 2px solid #e8590c; border-radius: 10px; background: #fff7f0; font-weight: 700; font-size: 15px; }
+  .bk .unknownrow input { width: 22px; height: 22px; padding: 0; flex: 0 0 auto; margin-top: 1px; accent-color: #e8590c; }
+  .bk .unknownnote { background: #fff4e6; border-left: 4px solid #c2410c; padding: 8px 10px; margin: 6px 0 0; font-size: 14px; }
+  .bk .unknownhint { font-size: 13px; color: var(--muted); margin: 6px 0 10px; }
 </style>
 </head>
 <body>
@@ -287,6 +300,9 @@
           <div class="ctr"><button type="button" data-k="units" data-d="-1" aria-label="エアコン台数（壁掛け）を減らす">−</button><output id="o_units">1</output><button type="button" data-k="units" data-d="1" aria-label="エアコン台数（壁掛け）を増やす">＋</button></div></div>
         <div class="row-item"><div class="t"><b>うち、お掃除機能付き</b><span>＋6,000円/台</span></div>
           <div class="ctr"><button type="button" data-k="auto" data-d="-1" aria-label="うち、お掃除機能付きを減らす">−</button><output id="o_auto">0</output><button type="button" data-k="auto" data-d="1" aria-label="うち、お掃除機能付きを増やす">＋</button></div></div>
+        <label class="unknownrow" for="f_autoUnknown"><input type="checkbox" id="f_autoUnknown" name="auto_unknown" value="1">お掃除機能付きかわからない</label>
+        <div class="unknownnote" id="autoUnknownNote" hidden>概算は、高い方（お掃除機能付き）で出しています。当日、通常タイプとわかったら料金は下がります。</div>
+        <p class="unknownhint">見分け方：エアコン本体の側面か下の面に貼ってあるシールに、型式番号（例：AN22XXX）が書いてあります。下の「メーカー名と型式番号」の欄に書いていただければ、担当者がお調べします。リモコンに「フィルターお掃除」「手動お掃除」のボタンがあれば、お掃除機能付きです。</p>
         <div class="row-item"><div class="t"><b>天井埋め込み（天カセ・業務用）</b><span>1台目 23,300円・2台目から 22,300円/台｜対応できない地域があります。担当者よりご連絡します</span></div>
           <div class="ctr"><button type="button" data-k="tenkase" data-d="-1" aria-label="天井埋め込み（天カセ・業務用）を減らす">−</button><output id="o_tenkase">0</output><button type="button" data-k="tenkase" data-d="1" aria-label="天井埋め込み（天カセ・業務用）を増やす">＋</button></div></div>
         <p style="font-weight:700;margin:14px 0 2px">オプション（台数分お選びください）</p>
@@ -303,11 +319,9 @@
         <div class="est"><b>概算金額</b><div class="v">¥<span id="e_total">8,900</span><small> 円（税込・駐車場代別）</small></div></div>
 
         <h3 style="margin-top:20px">2. ご予約情報を入力する</h3>
-        <div class="g2">
-          <div><label for="f_name">お名前 <small>必須</small></label><input type="text" id="f_name" name="name" autocomplete="off"></div>
-          <div><label for="f_phone">電話番号 <small>必須</small></label><input type="tel" id="f_phone" name="phone" autocomplete="off"></div>
-        </div>
-        <label for="f_kana">ふりがな <small>必須</small></label><input type="text" id="f_kana" name="kana" autocomplete="off">
+        <label for="f_name">お名前（名字と名前） <small>必須</small></label><input type="text" id="f_name" name="name" autocomplete="off" placeholder="例：山田 太郎">
+        <label for="f_kana">ふりがな <small>必須</small></label><input type="text" id="f_kana" name="kana" autocomplete="off" placeholder="例：やまだ たろう">
+        <label for="f_phone">電話番号 <small>必須</small></label><input type="tel" id="f_phone" name="phone" inputmode="tel" autocomplete="off" placeholder="例：09012345678">
         <label for="f_email">メールアドレス <small>必須（確認メールの送付先）</small></label>
         <input type="email" id="f_email" name="email" autocomplete="off">
         <div class="g2">
@@ -321,7 +335,7 @@
               <optgroup label="東北"><option>宮城</option></optgroup>
               <optgroup label="その他"><option>その他（備考にご記入ください）</option></optgroup>
             </select></div>
-          <div><label for="f_zip">郵便番号</label><input type="text" id="f_zip" name="zip" inputmode="numeric" autocomplete="off"></div>
+          <div><label for="f_zip">郵便番号 <small>数字7けた</small></label><input type="text" id="f_zip" name="zip" inputmode="numeric" autocomplete="off" placeholder="例：1234567"></div>
         </div>
         <label for="f_address">ご住所 <small>必須</small></label><input type="text" id="f_address" name="address" autocomplete="off">
         <label>お住まいのタイプ <small>必須</small></label>
@@ -345,7 +359,7 @@
           <label>作業日第三希望時間 <small class="req">必須</small></label>
           <div class="radios"><label><input type="radio" name="time3" value="9時〜12時" checked>9時〜12時</label><label><input type="radio" name="time3" value="12時〜15時">12時〜15時</label><label><input type="radio" name="time3" value="15時〜18時">15時〜18時</label><label><input type="radio" name="time3" value="上記以外で相談したい">上記以外で相談したい</label></div>
         </div>
-        <p class="note">※ご希望日での対応が難しい場合は、1〜2日以内に日程再調整のご連絡をいたします。</p>
+        <p class="note">※ご希望日での対応が難しい場合は、ご予約から48時間以内に、別の日程をご相談するご連絡をいたします。</p>
         <label for="f_payment">お支払い方法</label>
         <select id="f_payment" name="payment">
           <option value="onsite">作業当日にお支払い（現金）</option>
@@ -389,7 +403,7 @@
         <div class="refnote" id="refnote" hidden>ご紹介ありがとうございます。紹介コードが入っています。</div>
         <div class="ng" id="formMsg" hidden></div>
         <div style="margin-top:16px"><button type="submit" class="btn primary wide">この内容で予約する</button></div>
-        <p class="note">送信後、確認メールをお送りします。作業日はご予約から5営業日以内に担当者よりご連絡し確定します。ご希望日での対応が難しい場合は、1〜2日以内に日程再調整のご連絡をいたします。</p>
+        <p class="note">送信後、確認メールをお送りします。ご予約から48時間以内に、担当者より作業日のご連絡をいたします。ご希望日での対応が難しい場合も、同じ48時間以内のご連絡のなかで、別の日程をご相談いたします。</p>
       </form>
     </section>
 
@@ -805,6 +819,102 @@
       });
   }
 
+  // ---------- テスト版だけ：12/5 のテストで出た意見の直し（必須の色・入力ミスの出し方・お掃除機能付きかわからない） ----------
+  var fx = { req: ['f_name', 'f_kana', 'f_phone', 'f_email', 'f_area', 'f_address', 'date1', 'date2', 'date3'] };
+  var FX_LABEL = { f_name: 'お名前', f_kana: 'ふりがな', f_phone: '電話番号', f_email: 'メールアドレス', f_area: 'エリア', f_zip: '郵便番号', f_address: 'ご住所', date1: '作業日第一希望', date2: '作業日第二希望', date3: '作業日第三希望' };
+  function fxHan(s) { return String(s || '').replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }); }
+  function fxDigits(s) { return fxHan(s).replace(/[^0-9]/g, ''); }
+  // 1つの欄を調べる。良ければ ''、だめなら理由
+  function fxFieldError(id) {
+    var el = $(id); if (!el) return '';
+    var v = (el.value || '').trim();
+    if (/^date[123]$/.test(id) && akiSkip(id)) return '';
+    if (!v) return fx.req.indexOf(id) >= 0 ? FX_LABEL[id] + (el.tagName === 'SELECT' || el.type === 'date' ? 'を選んでください。' : 'を入力してください。') : '';
+    if (id === 'f_phone') {
+      var p = fxDigits(v);
+      if (p.length < 10 || p.length > 11) return '電話番号は数字10〜11けたで入力してください（いま ' + p.length + ' けたです）。';
+      if (p.charAt(0) !== '0') return '電話番号は 0 から始まる番号を入力してください。';
+    }
+    if (id === 'f_zip') { var z = fxDigits(v); if (z.length !== 7) return '郵便番号は数字7けたで入力してください（いま ' + z.length + ' けたです）。'; }
+    if (id === 'f_email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return 'メールアドレスの形をご確認ください（例：name@example.com）。';
+    if (el.type === 'date' && el.min && v < el.min) return FX_LABEL[id] + 'は ' + el.min.replace(/-/g, '/') + ' 以降の日付を選んでください。';
+    return '';
+  }
+  // 欄のすぐ下に赤字で理由を出す／消す
+  function fxMark(el, text) {
+    if (!el) return;
+    var box = el.nextElementSibling && el.nextElementSibling.classList.contains('fxerr') ? el.nextElementSibling : null;
+    if (!text) { el.classList.remove('fxbad'); el.removeAttribute('aria-invalid'); if (box) box.remove(); return; }
+    el.classList.add('fxbad'); el.setAttribute('aria-invalid', 'true');
+    if (!box) { box = document.createElement('div'); box.className = 'fxerr'; box.setAttribute('role', 'alert'); el.parentNode.insertBefore(box, el.nextSibling); }
+    box.textContent = text;
+  }
+  // 全部まとめて調べる。[{ el, text }]（上から順）
+  function fxAll() {
+    var list = [];
+    if (st.units + st.tenkase < 1) list.push({ el: $('o_units').closest('.row-item'), text: 'エアコンの台数を選んでください。' });
+    ['f_name', 'f_kana', 'f_phone', 'f_email', 'f_area', 'f_zip', 'f_address'].forEach(function (id) { var t = fxFieldError(id); if (t) list.push({ el: $(id), text: t }); });
+    if (!document.querySelector('input[name=housing]:checked')) list.push({ el: $('housing'), text: 'お住まいのタイプを選んでください。' });
+    var akiE = akiFormError(); if (akiE) list.push(akiE);
+    ['date1', 'date2', 'date3'].forEach(function (id) { var t = fxFieldError(id); if (t) list.push({ el: $(id), text: t }); });
+    if (!document.querySelector('input[name=pet]:checked')) list.push({ el: $('pet'), text: 'ペットの有無を選んでください。' });
+    return list;
+  }
+  function fxShowAll(list) {
+    Array.prototype.slice.call(document.querySelectorAll('.bk .fxbad')).forEach(function (el) { fxMark(el, ''); });
+    list.forEach(function (b) { fxMark(b.el, b.text); });
+  }
+  // 送信を押した時・案内が出ている間の直し：全部調べて、いちばん上のミスを返す（案内の文は件数つき）
+  var formErrorOld = formError;
+  formError = function () {
+    var list = fxAll();
+    fxShowAll(list);
+    if (!list.length) return null;
+    return { el: list[0].el, text: list.length === 1 ? list[0].text : '入力をご確認ください（' + list.length + 'か所）。赤い枠の欄に、理由を赤字で出しています。' };
+  };
+  // いちばん上のミスの欄を、赤い枠で3回点滅させる
+  function fxBlink(el) {
+    if (!el) return;
+    el.classList.remove('fxblink'); void el.offsetWidth; el.classList.add('fxblink');
+    setTimeout(function () { el.classList.remove('fxblink'); }, 2000);
+    try { if (el.focus && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) el.focus({ preventScroll: true }); } catch (_) {}
+  }
+  function fxInit() {
+  // 欄から次へ移った時にも、その場で調べる
+  ['f_name', 'f_kana', 'f_phone', 'f_email', 'f_area', 'f_zip', 'f_address', 'date1', 'date2', 'date3'].forEach(function (id) {
+    var el = $(id); if (!el) return;
+    el.addEventListener('blur', function () { fxMark(el, fxFieldError(id)); });
+    el.addEventListener('input', function () { if (el.classList.contains('fxbad') && !fxFieldError(id)) fxMark(el, ''); });
+    el.addEventListener('change', function () { if (el.classList.contains('fxbad') && !fxFieldError(id)) fxMark(el, ''); });
+  });
+  ['housing', 'pet'].forEach(function (id) { $(id).addEventListener('change', function () { fxMark($(id), ''); }); });
+  // 必須の欄：薄い黄色の背景＋赤い「必須」マーク（任意の欄は今までどおり）
+  Array.prototype.slice.call(document.querySelectorAll('#form label > small')).forEach(function (s) {
+    var m = /^必須(.*)$/.exec(s.textContent.trim()); if (!m) return;
+    var badge = document.createElement('small'); badge.className = 'req'; badge.textContent = '必須';
+    s.parentNode.insertBefore(badge, s);
+    if (m[1]) { s.textContent = m[1]; s.classList.remove('req'); s.parentNode.insertBefore(document.createTextNode(' '), s); } else s.remove();
+    var target = badge.parentNode.htmlFor && $(badge.parentNode.htmlFor);
+    if (target) target.classList.add('fxmust');
+  });
+  ['housing', 'pet'].forEach(function (id) { $(id).classList.add('fxmustbox'); });
+  $('f_autoUnknown').addEventListener('change', function () { if (!fxUnknown()) st.auto = 0; renderEst(); });
+  }
+  // お掃除機能付きかわからない：概算は高い方（壁掛けを全部お掃除機能付き）で出す
+  function fxUnknown() { var c = $('f_autoUnknown'); return !!(c && c.checked); }
+  function fxUnknownNote() { return fxUnknown() ? '【お掃除機能付きかわからない】概算は「お掃除機能付き」で計算しています。当日、通常タイプとわかったら料金は下がります。\n' : ''; }
+  var renderEstOld = renderEst;
+  renderEst = function () {
+    if (fxUnknown()) st.auto = st.units;
+    renderEstOld();
+    var on = fxUnknown();
+    Array.prototype.slice.call(document.querySelectorAll('.bk .ctr button[data-k=auto]')).forEach(function (b) { if (on) b.disabled = true; });
+    $('autoUnknownNote').hidden = !on;
+    if (st.units + st.tenkase > 0) fxMark($('o_units').closest('.row-item'), '');
+  };
+  var resetFormOld = resetForm;
+  resetForm = function () { resetFormOld(); fxShowAll([]); $('autoUnknownNote').hidden = true; };
+
   // ---------- 画面 ----------
   var $ = function (id) { return document.getElementById(id); };
   var chat = $('chat');
@@ -939,7 +1049,7 @@
     renderEst();
   }
   document.querySelectorAll('input[name=pet]').forEach(function (r) { r.addEventListener('change', function () { $('petCountRow').hidden = !(r.checked && r.value === 'あり'); }); });
-  akiInit();
+  akiInit(); fxInit();
   $('f_nominate').addEventListener('change', function () { $('nominateRow').hidden = !$('f_nominate').checked; renderEst(); });
   // 作業希望日は明後日以降（日本時間）
   (function () {
@@ -1010,6 +1120,7 @@
     var bad = formError();
     if (bad) {
       $('formMsg').textContent = bad.text; $('formMsg').hidden = false; aki.lastCheck = bad.text;
+      fxBlink(bad.el);
       bad.el.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
       return;
     }
@@ -1045,7 +1156,7 @@
     data.time = '各希望日に記載';
     var ref = (data.ref_code || '').trim();
     if (ref) { data.ref = ref; data.ref_code = ref; note = '【紹介コード】' + ref + '\n' + note; }
-    note = fromLine() + '\n' + note;
+    note = fxUnknownNote() + fromLine() + '\n' + note;
     if (aki.picked && akiUsingTable()) note = akiMark() + '\n' + note;
     note = '【希望日】第1 ' + data.date1 + ' ／ 第2 ' + data.date2 + ' ／ 第3 ' + data.date3 + '\n' + note;
     var lines = [{ name: 'エアコンクリーニング ' + st.units + '台', amount: st.units * NORMAL.unit, items: [{ name: 'エアコンクリーニング', qty: st.units, unit: NORMAL.unit }] }];
