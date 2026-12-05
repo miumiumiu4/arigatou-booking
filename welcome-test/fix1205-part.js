@@ -100,5 +100,5 @@
   // 送ったあとの画面：確認メールは2通・見当たらない時の案内（公式LINEは CONFIG.LINE_URL。空なら【公式LINEのURL】のまま出す）
   function fxMailNote() {
     var line = CONFIG.LINE_URL ? '<a href="' + esc(CONFIG.LINE_URL) + '" target="_blank" rel="noopener">公式LINE</a>' : '公式LINE【公式LINEのURL】';
-    return '<span class="mail2note">確認メールを2通お送りします。1通目が届いて2通目が見当たらない時は、迷惑メールフォルダをご確認ください。2通目に金額・作業日・お問い合わせ先が書いてあります。それでも見つからない時は' + line + 'からご連絡ください。</span>';
+    return '<span class="mail2note">1通目が届いて2通目が見当たらない時は、迷惑メールフォルダをご確認ください。それでも見つからない時は' + line + 'からご連絡ください。</span>';
   }

@@ -77,8 +77,20 @@ const BAND_CSS = `
   .bk .fx17faq .q::before { content: 'Q. '; color: #e8590c; }
   .bk .fx17faq .a { margin: 0; }
   .bk .fx17sending { margin-top: 10px; padding: 12px; background: #fff4e6; border: 2px solid #e8590c; border-radius: 10px; font-weight: 700; font-size: 15px; text-align: center; }
-  .donemsg .doneidlabel { display: block; font-size: 14px; }
-  .donemsg .doneid { display: block; font-size: 30px; line-height: 1.3; font-weight: 900; letter-spacing: .02em; word-break: break-all; margin: 2px 0 10px; }
+  .wait { padding: 16px 16px 24px; }
+  .wait img { width: 56px; margin-bottom: 0; }
+  .wait p#doneTitle { font-size: 24px; margin: 4px 0 0; }
+  .donemsg .doneidlabel { display: block; font-size: 13px; text-align: center; }
+  .donemsg .doneid { display: block; font-size: 26px; line-height: 1.25; font-weight: 900; letter-spacing: .01em; word-break: break-all; margin: 0 0 4px; text-align: center; color: #c2410c; }
+  .donemsg .doneshot { display: block; background: #fffbe0; border: 2px solid #ffd400; border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 14px; line-height: 1.5; }
+  .donemsg .donemail { display: block; margin: 8px 0; padding: 8px 12px; background: #fff4e6; border: 2px solid #e8590c; border-radius: 8px; }
+  .donemsg .donemail b { display: block; font-size: 20px; letter-spacing: -.02em; line-height: 1.35; font-weight: 900; }
+  .donemsg .donemail span { display: block; font-size: 14px; line-height: 1.6; }
+  .donemsg .donefaqbtn { display: block; width: 100%; margin-top: 10px; border: 2px solid #1c5fa8; background: #fff; color: #1c5fa8; border-radius: 12px; padding: 12px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .donemsg .donefaq { text-align: left; }
+  .donemsg .fx17faq p { font-size: 14px; font-weight: 400; margin: 0; }
+  .donemsg .fx17faq p.q { font-weight: 700; margin: 10px 0 2px; } .donemsg .fx17faq .q::before { content: 'Q. '; color: #e8590c; }
+  .donemsg .fx17faq { margin-top: 8px; background: #f6f8fa; border-radius: 10px; padding: 4px 12px 10px; font-size: 14px; }
   .donemsg .donecontact { display: block; margin: 0 0 10px; padding: 10px 12px; background: #eef7ff; border-radius: 8px; font-size: 16px; text-align: left; line-height: 1.7; }
   .donemsg .sendsec { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; }
   .bk .unknownhint { font-size: 13px; color: var(--muted); margin: 6px 0 10px; }
@@ -135,7 +147,11 @@ const R = [
   ["$('waitPanel').hidden = false;", "testShowSent();\n        $('waitPanel').hidden = false;", 1],
   ["  // ---------- 画面 ----------", FAKE + AKI_PART + FIX_PART + "\n  // ---------- 画面 ----------", 1],
   // テストの受付番号（T…）でも、本番と同じく紹介リンクの箱を出す
-  ['if (/^R\\d{4}-\\d+$/.test(String(j.id)))', 'if (/^[RT]\\d{4}-(TEST)?\\d+$/.test(String(j.id)))', 1],
+  ['if (/^R\\d{4}-\\d+$/.test(String(j.id)))', 'if (/^([RT]\\d{4}-(TEST)?\\d+|C999-R\\d{6}-\\d{4})$/.test(String(j.id)))', 1],
+  // 版17の10：C999 の受付番号（C999-R…）でも案内係のチャットを出す。計測はテスト用（thanks-chat-test）に入れ、あとから開くリンク（?faq=）でも開けるようにする
+  ['/^(R0000-|T)/', '/^(R0000-|T|C999-)/', 4],
+  ['if (/^(R\\d{4}-\\d{1,5}|T\\d{4}-[A-Z0-9]{1,8})$/.test(faqId))', 'if (/^(R\\d{4}-\\d{1,5}|T\\d{4}-[A-Z0-9]{1,8}|C999-R\\d{6}-\\d{4})$/.test(faqId))', 1],
+  ["        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });\n      })\n      .catch(function (err) {", "        fx17ShowDone();\n      })\n      .catch(function (err) {", 1],
   ['送信後すぐに確認メールが届き、', '送信後に確認メールを2通お送りし、', 1],
   // 入力の確かめの案内を覚えておき、その欄を直したら消す（aki-part.js の akiRecheckMsg。11/30）
   ["$('formMsg').textContent = bad.text; $('formMsg').hidden = false;", "$('formMsg').textContent = bad.text; $('formMsg').hidden = false; aki.lastCheck = bad.text;", 1],

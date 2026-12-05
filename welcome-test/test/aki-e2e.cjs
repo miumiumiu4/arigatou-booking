@@ -66,13 +66,18 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   assert.equal(await page.inputValue('#f_area'), '神奈川'); assert.equal(await page.inputValue('#f_address'), '神奈川県横浜市緑区長津田');
   assert.equal(await page.locator('#workSpan').innerText(), '2時間〜3時間', '壁掛け2台');
   const head2 = await page.locator('.akitbl thead').innerText();
-  assert.match(head2, /到着 8〜9時/); assert.match(head2, /終了目安\s*12時ごろ/); assert.doesNotMatch(await page.locator('#akiBox').innerText(), /作業の時間ではありません/);
+  assert.match(head2, /到着 8〜9時/); assert.match(head2, /終了目安\s*10時〜12時ごろ/); assert.doesNotMatch(await page.locator('#akiBox').innerText(), /作業の時間ではありません/);
   await page.getByRole('button', { name: 'エアコン台数（壁掛け）を減らす' }).click();
-  await page.waitForFunction(() => /終了目安\s*10時半ごろ/.test(document.querySelector('.akitbl thead').innerText));
+  await page.waitForFunction(() => /終了目安\s*9時〜10時半ごろ/.test(document.querySelector('.akitbl thead').innerText));
   assert.equal(await page.locator('#workSpan').innerText(), '1時間〜1時間30分', '壁掛け1台');
-  assert.match(await page.locator('.akitbl thead').innerText(), /終了目安\s*15時半ごろ[\s\S]*終了目安\s*19時半ごろ/, '1台にすると表の終了目安が全部変わる');
+  assert.match(await page.locator('.akitbl thead').innerText(), /終了目安\s*13時〜15時半ごろ[\s\S]*終了目安\s*16時〜19時半ごろ/, '1台にすると表の終了目安が全部変わる');
   await page.getByRole('button', { name: 'エアコン台数（壁掛け）を増やす' }).click();
-  await page.waitForFunction(() => /終了目安\s*12時ごろ/.test(document.querySelector('.akitbl thead').innerText));
+  await page.waitForFunction(() => /終了目安\s*10時〜12時ごろ/.test(document.querySelector('.akitbl thead').innerText));
+  // 室外機が入るオプション（3点セット）は1台20〜30分を足す
+  await page.getByRole('button', { name: '3点セットを増やす' }).click();
+  await page.waitForFunction(() => document.getElementById('workSpan').innerText === '2時間20分〜3時間30分');
+  await page.getByRole('button', { name: '3点セットを減らす' }).click();
+  await page.waitForFunction(() => document.getElementById('workSpan').innerText === '2時間〜3時間');
   await page.locator('#akiBox').scrollIntoViewIfNeeded();
   await snap('aki1_table');
   // ○を選ばずに送ると止まる
@@ -115,6 +120,21 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   assert.ok(sent.date2.startsWith(d2 + ' ') && sent.date3 !== '', sent.date2 + ' / ' + sent.date3);
   assert.match(sent.note, new RegExp('【空きから選択】' + d + ' [①②③]\\S+ 神奈川県横浜市緑区 AK-[A-Z0-9]{8}'));
   assert.match(sent.note, /【希望日】第1 /);
+  {
+    // 版17の3：「受け付けました」「受付番号」「スクショのお願い」「メール2通」が、スクロールなしで1画面に収まる
+    await page.waitForTimeout(300);
+    const vh = page.viewportSize().height, top = (await page.locator('#doneTitle').boundingBox()).y, mb = await page.locator('#doneMail').boundingBox();
+    const hb = await page.locator('header').boundingBox();
+    assert.ok(top >= hb.y + hb.height - 1, '「受け付けました」が上の帯に隠れない: ' + top);
+    assert.ok(mb.y + mb.height <= vh, `メール2通の箱の下 ${mb.y + mb.height} が画面の高さ ${vh} に収まる`);
+    assert.match(await page.locator('#doneShot').innerText(), /スクリーンショットで保存/);
+    assert.match(await page.locator('#doneMail').innerText(), /確認メールを2通お送りします[\s\S]*①[\s\S]*②/);
+    // 版17の10：「よくあるご質問を見る」を押すと、フォームと同じ数字の答えが開く
+    await snap('aki3_top');
+    assert.equal(await page.locator('#doneFaq').isVisible(), false);
+    await page.locator('#doneFaqBtn').click();
+    assert.match(await page.locator('#doneFaq').innerText(), /2時間〜3時間[\s\S]*駐車場は何時から何時まで/);
+  }
   await snap('aki3_done');
 
   // 「ほかの日を相談する」で今までの希望日欄に戻る
@@ -183,6 +203,13 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   await page.getByText('ご予約を受け付けました。').waitFor();
   assert.equal(holds.length, 1, '送信は1回だけ（aki.book）');
   assert.match(await page.locator('#doneMsg').innerText(), /C999-R270104-0001/, '完了画面には C999-R の番号');
+  // 版17の10：C999 につないだ完了画面にも、案内係（4人）と「質問してみる」「よくあるご質問を見る」。リンクの受付番号は C999-R…
+  assert.equal(await page.locator('#doneFaqBtn').isVisible(), true);
+  assert.equal(await page.locator('.faqcta button').isVisible(), true, '「質問してみる（案内係を選ぶ）」');
+  assert.match(await page.locator('.revisit a').getAttribute('href'), /faq=C999-R270104-0001$/, 'あとから開くリンクは C999 の受付番号');
+  assert.doesNotMatch(await page.locator('#doneMsg').innerText(), /T\d{4}-TEST/);
+  await page.locator('#thanksPanel').waitFor();
+  await page.waitForFunction(() => ['ブルやん', 'ブルこ', 'ブルさま', 'ブルース'].every(n => document.getElementById('thanksPanel').innerText.indexOf(n) >= 0), null, { timeout: 15000 });
   const b0 = holds[0];
   assert.equal(b0.kind, 'aki.book');
   assert.ok(b0.name === 'テスト' && b0.phone === '0000000000' && b0.email === 'test@example.com' && b0.address === '神奈川県横浜市緑区長津田1-1' && b0.zip === '2260027', '予約の中身を一緒に送る: ' + JSON.stringify(b0));
