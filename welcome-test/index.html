@@ -821,6 +821,8 @@
       note: [data.parking ? '【駐車場】' + data.parking : '', data.note || ''].filter(Boolean).join('\n')
     };
     if (pk) { body.date = pk.date; body.slotNo = pk.windowNo; }
+    // 12/5 直し残り a：第2・第3希望も送る（日付と枠だけ。取り置きは第1希望だけ・予約台帳の備考に書かれる）
+    if (pk) body.alts = aki.picks.slice(1, 3).map(function (p) { return { date: p.date, slotNo: p.windowNo }; });
     return akiHoldOnce(body)
       .then(function (j) {
         var kind = akiBookRetryKind(j);
