@@ -6,7 +6,9 @@
 // 合言葉（READ_KEY）と個人リンクの鍵は「スクリプト プロパティ」に入る。このファイル（公開リポジトリ）には書かない。
 
 const SITE = "https://miumiumiu4.github.io/arigatou-booking/muse/";
-const SHEETS = { survey: "回答", pre: "参加前", apply: "申込" };
+const SHEETS = { survey: "回答", pre: "参加前", apply: "申込", katsuyo: "事前活用" };
+// 2026-11-10 オーナー決定（arigatou #43 1B）：実践編第2回の事前アンケート（活用設計専用）。
+// 11/2 に廃止した参加前アンケート（診断）とは別物：参加者IDの発行・診断メール・物差しはしない。シート「事前活用」に入れるだけ
 const SHEET = SHEETS.survey;
 const MASTER = "参加者マスタ";
 const MASTER_HEAD = ["参加者ID", "お名前", "メールアドレス", "参加経路", "初回回答日時", "参加した回", "最終回答日時"];
@@ -34,12 +36,15 @@ const COLS = [
 ["src","参加経路"],["industry","業種"],["referrer","紹介者"],
 ["utm_source","流入元(utm_source)"],["utm_medium","媒体(utm_medium)"],["utm_campaign","キャンペーン(utm_campaign)"],["utm_content","広告(utm_content)"],["utm_term","キーワード(utm_term)"],
 ["ref","参照元"],["click_id","広告クリックID"],["landing","最初に開いたページ"],["first_seen","最初に来た日時"],["dur","回答にかかった秒数"],
+["nick","呼び名"],["job","仕事(ひとこと)"],["device","端末(自己申告)"],["made1","第1回で作ったもの"],["used_n","1週間の使用回数"],["used_scene","使った場面/理由"],
+["want_sys","作りたいシステム"],["use_scene","使いたい場面"],["easier","楽になること"],["show_ok","見せてよいか"],
 ["id","回答ID"],["ua","端末"],["report_sent","診断メール送信日時"],["prompt_sent","プロンプト送信日時"],["kata","問いかけの型"],["prompt_text","送ったプロンプト"]
 ];
 // シートを新しく作るときの見出し（足りない列は回答が来たときに右端へ自動で足される）
 const HEAD = {
   "回答": COLS.filter(c => ["gh","gg","want","next_ai","src","industry","referrer"].indexOf(c[0]) < 0).map(c => c[1]),
   "参加前": ["at","date","kai","pid","name","email","stage_text","stage_n","stage","sk1","sk2","sk3","sk4","sk5","sk6","skill_score","gh","gg","want","trouble_cat","trouble","next_ai","src","utm_source","utm_medium","utm_campaign","utm_content","utm_term","ref","click_id","landing","first_seen","dur","id","ua","report_sent","prompt_sent","kata","prompt_text"].map(k => labelOfKey_(k)),
+  "事前活用": ["at","date","kai","name","email","nick","job","device","made1","used_n","used_scene","want_sys","use_scene","easier","show_ok","id","ua"].map(k => labelOfKey_(k)),
   "申込": ["at","pid","name","email","industry","next_ai","gh","gg","referrer","src","utm_source","utm_medium","utm_campaign","utm_content","utm_term","id","report_sent"].map(k => labelOfKey_(k))
 };
 // 翌朝メールに入れる次回予告（書き換えは再デプロイ不要＝スクリプト保存だけで反映）
@@ -51,6 +56,8 @@ const MAIL_FROM_NAME = "超知能MUSE無料セミナー";
 // false の間は、メールに参加前アンケート・個人ページ（超知能活用力診断）へのリンクを出さない（ページとコードは残す）
 const PRE_FLOW = false;
 const BRAND = "超知能活用力診断";
+// 2026-11-10 オーナー決定（4A）：終了アンケートの診断メールに、自分の伸びのページ（my.html）へのリンクを戻す。参加前アンケートの案内は戻さない
+const MY_LINK = true;
 const MAIL_RESERVE = 5; // 1日のメール上限（MailApp）のうち、手動の連絡用に残しておく通数
 
 function labelOfKey_(k) { const c = COLS.find(c => c[0] === k); return c ? c[1] : k; }
@@ -132,7 +139,8 @@ function doPost(e) {
     if (type === "apply") { d.src = "広告"; if (!d.utm_source) d.utm_source = "utage"; if (!d.id) d.id = "apply-" + normEmail_(d.email); }
     if (type === "pre" && !d.src) d.src = "直接";
     const label = type === "apply" ? "申込" : (d.kai || "") + (type === "pre" ? "参加前" : "終了");
-    d.pid = participant_(d, label);
+    const katsuyo = type === "katsuyo"; // 事前活用：参加者IDもメールも出さない
+    if (!katsuyo) d.pid = participant_(d, label);
     const name = SHEETS[type], sh = sheet_(name);
     let head = headers_(sh);
     Object.keys(d).filter(k => ["type", "pkey"].indexOf(k) < 0).forEach(k => {
@@ -145,6 +153,7 @@ function doPost(e) {
     sh.appendRow(head.map(l => { const v = d[keyOfLabel_(l)]; return v === undefined ? "" : v; }));
     const row = sh.getLastRow();
     lock.releaseLock();
+    if (katsuyo) return json_({ ok: true });
     // 回答直後のメール（超知能活用力診断の結果。申込はIDと参加前アンケートの案内）
     try {
       if (MailApp.getRemainingDailyQuota() <= MAIL_RESERVE) setCell_(name, row, "report_sent", "上限で未送信");
@@ -160,8 +169,12 @@ function doGet(e) {
   const p = e.parameter || {};
   if (p.action === "ping") return json_({ ok: true, ready: !!props_().getProperty("LINK_SECRET") });
   if (p.action === "my") return json_(myData_(p.id, p.k));
-  // 2026-11-02 オーナー決定：集計の読み取りは合言葉なし（kekka.html のURLは外に載せない前提）。テスト送信だけは合言葉が要る
-  if (p.action === "testmorning") { const key = readKey_(); if (!key || (p.key || "") !== key) return json_({ ok: false, error: "合言葉が違います" }); return json_(testMorning_(p.id)); }
+  // 2026-11-30 オーナー依頼「MUSEから直して」：集計の読み取りに合言葉を戻す（11/2 に外していた）。
+  // このリポジトリは公開で、受け口のURLも config.json に載っているため、合言葉なしだと誰でも参加者の名前・メールを読めてしまう。
+  // 合言葉は「スクリプト プロパティ」の READ_KEY（setup で発行、自分宛てのメールで届く）。ping と my（個人の鍵つき）だけは合言葉なしで通す
+  const key = readKey_();
+  if (!key || (p.key || "") !== key) return json_({ ok: false, error: "合言葉が違います" });
+  if (p.action === "testmorning") return json_(testMorning_(p.id));
   const name = p.type === "master" ? MASTER : (SHEETS[p.type] || SHEET);
   const v = sheet_(name).getDataRange().getValues();
   const keys = v[0].map(l => keyOfLabel_(String(l)));
@@ -246,13 +259,14 @@ function sendReport_(type, d) {
     html += '<p>お楽しみ様です！' + (type === "pre" ? "参加前アンケート" : "セミナーの終了アンケート") + 'にお答えいただき、ありがとうございます。<br>あなたの' + BRAND + 'の結果をお届けします。</p>'
       + (first ? '<p style="font-size:1.2em"><b>あなたの参加者番号は ' + pid + ' です。</b><br>今後のアンケートも、このメールアドレスで答えてください。記録がつながります。</p>' : '<p>参加者番号：<b>' + pid + '</b></p>')
       + (type === "pre" ? needSetup_(d) : "")
+      + (hist.length > 1 && n > (+hist[hist.length - 2].stage_n || 0) ? '<p style="font-size:1.5em;color:#1f8a70;margin:.4em 0"><b>前回から +' + (n - (+hist[hist.length - 2].stage_n || 0)) + ' ステップ 🎉</b></p>' : '')
       + H("いまの位置：ステップ " + n + " / 10")
       + '<p>' + dg.lines.map(esc_).join("<br>") + '</p>'
       + H("物差し6項目") + '<table style="border-collapse:collapse;font-size:14px">'
       + SKILLS.map(([k, t]) => { const prev = hist.length > 1 ? hist[hist.length - 2] : null, a = +now[k] || 0, b = prev ? +prev[k] || 0 : null; return '<tr><td style="padding:2px 10px 2px 0">' + t + '</td><td style="padding:2px 6px">' + "●".repeat(a) + "○".repeat(2 - a) + '</td><td style="color:#888">' + SK_LABEL[a] + (b !== null && a > b ? ' <b style="color:#1f8a70">↑</b>' : '') + '</td></tr>'; }).join("")
       + '</table>'
       + (hist.length > 1 ? H("これまでの歩み") + '<table style="border-collapse:collapse;font-size:14px">' + hist.map(h => '<tr><td style="padding:2px 10px 2px 0;white-space:nowrap">' + esc_(recLabel_(h)) + '</td><td>ステップ ' + (+h.stage_n) + '・物差し ' + (+h.skill_score || 0) + '/12</td></tr>').join("") + '</table>' : '')
-      + (PRE_FLOW ? H(BRAND + "（あなた専用ページ）") + '<p>回ごとの伸びをグラフで見られます（あなた専用のリンクです。ほかの人には教えないでください）。</p>' + btn(myUrl_(pid), BRAND + "を開く") : "");
+      + ((PRE_FLOW || MY_LINK) ? H(BRAND + "（あなた専用ページ）") + '<p>回ごとの伸びをグラフで見られます（あなた専用のリンクです。ほかの人には教えないでください）。</p>' + btn(myUrl_(pid), BRAND + "を開く") : "");
     if (type === "pre") {
       const prep = prepDay_(d.date);
       if (prep && ymd_(new Date()) < prep) html += '<p>' + jpDate_(prep) + 'の朝6時に、あなたの困り事に合わせた「当日がスムーズになる準備プロンプト」をお送りします。</p>';
@@ -395,7 +409,7 @@ function myData_(pid, k) {
     ok: true, id: pid, name: m[1], records: hist.map(pick), comment: dg.lines, stages: STAGES, skills: SKILLS,
     prompt: lp ? { at: Utilities.formatDate(lp.prompt_sent, "Asia/Tokyo", "M月d日"), kata: lp.kata, text: lp.prompt_text, strengthen: STRENGTHEN } : null,
     schedule: SCHEDULE.map(s => ({ kai: s[0], date: s[1], label: jpDate_(s[1]) + " 20:00〜" })),
-    next: ns ? { kai: ns.kai, date: ns.date, label: jpDate_(ns.date) + " 20:00〜（Zoom）", pre: preUrl_(ns.kai, ns.date, pid) } : null
+    next: ns ? { kai: ns.kai, date: ns.date, label: jpDate_(ns.date) + " 20:00〜（Zoom）", pre: PRE_FLOW ? preUrl_(ns.kai, ns.date, pid) : "" } : null
   };
 }
 
@@ -408,7 +422,7 @@ function testMorning_(pid) {
 // テストデータを全部消す：メールアドレスに +musetest を含む行と、T で始まる参加者番号をすべてのシートから消す
 function deleteTestData() {
   let n = 0;
-  [SHEETS.survey, SHEETS.pre, SHEETS.apply, MASTER].forEach(name => {
+  [SHEETS.survey, SHEETS.pre, SHEETS.apply, SHEETS.katsuyo, MASTER].forEach(name => {
     const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name); if (!sh) return;
     const v = sh.getDataRange().getValues(), head = v[0].map(String);
     const ec = name === MASTER ? 2 : head.indexOf("メールアドレス"), pc = name === MASTER ? 0 : head.indexOf("参加者ID");

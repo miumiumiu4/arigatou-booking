@@ -253,12 +253,29 @@ fetch(location.href.split("#")[0], { method:"HEAD", cache:"no-store" }).then(r =
   ["date1","date2","date3"].forEach(n => document.querySelector('input[name='+n+']').min = min);
 })();
 
+// どのサイトから来たか（今回と、90日以内の最初の来訪）。予約の備考に【流入元】として残す
+const fromLine = (() => {
+  const q = new URLSearchParams(location.search), parts = [];
+  // 媒体・サイト名だけ（紹介コードや個人が分かる文は入れない）。英数字と . _ - 以外は捨てる
+  ["src", "from", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(k => { const v = (q.get(k) || "").replace(/[^A-Za-z0-9._-]/g, "").slice(0, 40); if (v) parts.push(k + "=" + v); });
+  let site = "";
+  try { const h = (new URLSearchParams(location.search).get("_rf") || "").replace(/[^A-Za-z0-9.-]/g, "").slice(0, 80) || (document.referrer ? new URL(document.referrer).hostname : ""); if (h && h !== location.hostname) site = h; } catch (_) {}
+  const now = parts.join("&") + (site ? (parts.length ? " " : "") + "参照元:" + site : "");
+  let first = "";
+  try {
+    const KEY = "arigatou_from", v = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (v && v.from && Date.now() - v.at < 90 * 864e5) first = v.from + "（" + new Date(v.at + 9 * 3600e3).toISOString().slice(5, 10).replace("-", "/") + "）";
+    else if (now) localStorage.setItem(KEY, JSON.stringify({ from: now, at: Date.now() }));
+  } catch (_) {}
+  return () => "【流入元】今回：" + (now || "直接・不明") + (first && first.indexOf(now + "（") !== 0 ? " ／ 最初：" + first : "");
+})();
+
 // 紹介リンク（?ref=紹介コード）で来た方は、紹介コードを自動で入れる。90日間このブラウザに保存
 (() => {
   const KEY = "arigatou_ref", DAYS = 90;
   let code = "";
   try {
-    const q = new URLSearchParams(location.search).get("ref");
+    const sp = new URLSearchParams(location.search), q = sp.get("ref") || sp.get("_sref"); // _sref＝古い住所で覚えていた紹介コード（転送ページが渡す）
     if (q) { code = q.trim().slice(0, 30); localStorage.setItem(KEY, JSON.stringify({ code, at: Date.now() })); }
     else {
       const v = JSON.parse(localStorage.getItem(KEY) || "null");
@@ -376,6 +393,7 @@ $("#f").addEventListener("submit", async e => {
   data.time = "各希望日に記載";
   const ref = (data.ref_code || "").trim();
   if (ref) { data.ref = ref; data.ref_code = ref; note = "【紹介コード】" + ref + (note ? "\n" + note : ""); } // 予約管理のスクリプトは d.ref を読む
+  note = fromLine() + (note ? "\n" + note : "");
   note = "【希望日】第1 " + data.date1 + " ／ 第2 " + data.date2 + " ／ 第3 " + data.date3 + (note ? "\n" + note : "");
   Object.assign(data, {
     note,
