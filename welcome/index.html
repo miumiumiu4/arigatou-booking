@@ -3,6 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* 古い住所（miumiumiu4.github.io/arigatou-booking/…）で開かれた時だけ、新しい住所（pages.dev）へ移る（12/15）。
+   ?・# の後ろはそのまま。元の参照元を _rf、この住所で覚えていた紹介コードを _sref で渡す（受け取りは下の fromInfo・refFromUrl）。やめる時はこの <script> を消す */
+(function () {
+  if (location.hostname !== 'miumiumiu4.github.io') return;
+  var q = new URLSearchParams(location.search), add = [];
+  try { var h = document.referrer ? new URL(document.referrer).hostname : ''; if (h && h !== location.hostname && !q.get('_rf')) add.push('_rf=' + encodeURIComponent(h)); } catch (_) {}
+  try { var v = JSON.parse(localStorage.getItem('arigatou_ref') || 'null'); if (!q.get('ref') && !q.get('_sref') && v && v.code && Date.now() - v.at < 90 * 864e5) add.push('_sref=' + encodeURIComponent(String(v.code).trim().slice(0, 30))); } catch (_) {}
+  var s = location.search;
+  if (add.length) s = (s ? s + '&' : '?') + add.join('&');
+  location.replace('https://arigatou-booking.pages.dev' + (location.pathname.replace(/^\/arigatou-booking/, '') || '/') + s + location.hash);
+})();
+</script>
 <title>エアコンクリーニングのご予約｜ありがとうエアコンお掃除専門店</title>
 <meta name="description" content="ありがとうエアコンお掃除専門店のご予約ページ。台数とオプションを選ぶと概算が出ます。送信後すぐに確認メールが届きます。">
 <style>
