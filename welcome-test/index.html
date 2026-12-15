@@ -727,7 +727,7 @@
   // 画面の部品ができてから（build.mjs が $('f_nominate') の行の前で呼ぶ）
   function akiInit() {
     // 11/26：?aki= で試験用のデスクにつないでいる時は、帯の文を実際の動きに合わせる
-    if (AKI_URL) { var bs = document.querySelector('.testband small'); if (bs) bs.textContent = '送ると、試験用の予約デスク（C999）の予約台帳に1件入ります（○を選んだ時は仮押さえ）。お名前・電話・メール・住所も入るので、作りもののお名前・電話でお試しください。本番の予約台帳には入りません。確認メールも届きません。'; }
+    if (AKI_URL) { var bs = document.querySelector('.testband small'); if (bs) bs.textContent = '送ると、試験用の予約デスク（C999）の予約台帳に1件入ります（○を選んだ時は仮押さえ）。お名前・電話・メール・住所も入るので、作りもののお名前・電話でお試しください。メールアドレスは自分のものだけを入れてください（受付の確認メールが2通届きます）。本番の予約台帳には入りません。'; }
     $('akiBox').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.d) {
