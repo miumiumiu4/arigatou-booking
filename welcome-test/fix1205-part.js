@@ -1,6 +1,7 @@
 
   // ---------- テスト版だけ：12/5 のテストで出た意見の直し（必須の色・入力ミスの出し方・お掃除機能付きかわからない） ----------
-  var fx = { req: ['f_zip', 'f_name', 'f_kana', 'f_phone', 'f_email', 'f_area', 'f_address', 'date1', 'date2', 'date3'] };
+  // 12/15：試しページではメール欄は空でも送れる（12/18 はメールを入れるのは2〜3人だけ。入れた時は形を確かめる）
+  var fx = { req: ['f_zip', 'f_name', 'f_kana', 'f_phone', 'f_area', 'f_address', 'date1', 'date2', 'date3'] };
   var FX_LABEL = { f_name: 'お名前', f_kana: 'ふりがな', f_phone: '電話番号', f_email: 'メールアドレス', f_area: '都道府県', f_zip: '郵便番号', f_address: 'ご住所', date1: '作業日第一希望', date2: '作業日第二希望', date3: '作業日第三希望' };
   function fxHan(s) { return String(s || '').replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }); }
   function fxDigits(s) { return fxHan(s).replace(/[^0-9]/g, ''); }
@@ -71,6 +72,8 @@
     el.addEventListener('change', function () { if (el.classList.contains('fxbad') && !fxFieldError(id)) fxMark(el, ''); });
   });
   ['housing', 'pet'].forEach(function (id) { $(id).addEventListener('change', function () { fxMark($(id), ''); }); });
+  // 12/15：メール欄は任意（試験の確認メールは運営の試験用の受信箱に届く）
+  (function () { var l = document.querySelector('label[for=f_email] > small'); if (l) l.textContent = '任意（入れなくても送れます）'; })();
   // 必須の欄：薄い黄色の背景＋赤い「必須」マーク（任意の欄は今までどおり）
   Array.prototype.slice.call(document.querySelectorAll('#form label > small')).forEach(function (s) {
     var m = /^必須(.*)$/.exec(s.textContent.trim()); if (!m) return;

@@ -108,13 +108,15 @@
   }
   // 3. 完了画面：受付番号を大きく・スクリーンショットのお願い・確認メール2通（受付番号と同じくらい目立たせる）・いつ何で連絡が来るか・
   //    送り元のアドレス（設定が空のあいだは出さない）・「よくあるご質問を見る」。メール2通の中身は、今 C999 が送る2通（apps/company の akiBookMails_）に合わせてある
+  // 12/15：メール欄が空なら、確認メールの段は出さない
+  function fx17HasMail() { var e = $('f_email'); return !!(e && (e.value || '').trim()); }
   function fx17Done(id) {
     var from = FX17.MAIL_FROM ? '<br>送り元のアドレス：<b>' + esc(FX17.MAIL_FROM) + '</b>（このアドレスからのメールを受け取れるようにしておいてください）' : '';
     return '<span class="doneidlabel">受付番号</span><b class="doneid" id="doneId">' + esc(id) + '</b>'
       + '<span class="doneshot" id="doneShot">この受付番号は大切です。この画面をスクリーンショットで保存してください。</span>'
-      + '<span class="donemail" id="doneMail"><b>確認メールを2通お送りします</b><span>① ご予約を受け付けたお知らせ</span><span>② 受付番号・概算金額・お問い合わせ先</span></span>'
+      + (fx17HasMail() ? '<span class="donemail" id="doneMail"><b>確認メールを2通お送りします</b><span>① ご予約を受け付けたお知らせ</span><span>② 受付番号・概算金額・お問い合わせ先</span></span>' : '')
       + '<span class="donecontact"><b>48時間以内に、担当者よりメールで作業日のご連絡をします。</b>' + from + '</span>'
-      + fxMailNote()
+      + (fx17HasMail() ? fxMailNote() : '')
       + (fx17.faqDone ? '<button type="button" class="donefaqbtn" id="doneFaqBtn" aria-expanded="false">よくあるご質問を見る</button><div class="fx17faq donefaq" id="doneFaq" hidden>' + fx17.faqDone + '</div>' : '')
       + (fx17.lastSec ? '<small class="sendsec">【テスト】送信にかかった時間：' + fx17.lastSec + '秒</small>' : '');
   }
