@@ -5,3 +5,7 @@
 # テスト版は検索に出さない（ページ内の noindex に加えて）
 /welcome-test/*
   X-Robots-Tag: noindex
+
+# お店ごとの予約ページ（12/18 テスト用）も検索に出さない
+/shop/*
+  X-Robots-Tag: noindex
