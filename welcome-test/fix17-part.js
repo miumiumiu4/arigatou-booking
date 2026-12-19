@@ -36,7 +36,19 @@
     var a = fx17.addr, el = $('f_address'), sel = $('f_area'); if (!a) return;
     var fixed = false;
     if (sel.value !== a.area) { sel.value = a.area; fixed = true; }
-    if (fx17AddrBad(el.value) || !(el.value || '').trim()) { el.value = a.full; fixed = true; }
+    // 12/19 指示箱11番の2：書いてある文字は消さない（前は合わない時に郵便番号の住所で上書きしていた。郵便番号の読み込みが遅れて
+    //   番地を打ったあとに返ってきた時や、ブラウザの自動入力が別の住所を入れた時に、番地が消えて自動入力の住所に戻っていた）。
+    //   空なら郵便番号の住所を入れる。番地だけ（または町名から）なら頭に足す。それ以外は赤字で知らせるだけ（送る前に止まる）
+    var v = (el.value || '').replace(/^\s+|\s+$/g, '');
+    if (!v) { el.value = a.full; fixed = true; }
+    else if (fx17AddrBad(v)) {
+      var town = a.full.slice((a.pref + a.city).length);
+      if (town && v.replace(/\s+/g, '').indexOf(town) === 0) { el.value = a.pref + a.city + v; fixed = true; }
+      else if (!/[都道府県市区郡]/.test(v) && v.indexOf(a.city) < 0) { el.value = a.full + v; fixed = true; }
+      // ブラウザの自動入力が別の住所を入れた時：前に自分で打っていた住所（郵便番号と合うもの）があれば、それに戻す（番地を消さない）
+      else if (fx17.typed && !fx17AddrBad(fx17.typed)) { el.value = fx17.typed; fixed = true; }
+      else { el.value = a.full; fixed = true; }   // 12/5 のまま：合わない住所は郵便番号の住所に直す
+    }
     if (fixed || focus) {
       $('zipNote').textContent = '「' + a.full + '」まで入れました。番地・建物名・部屋番号だけ入れてください。';
       fxMark(sel, ''); fxMark(el, '');
@@ -130,7 +142,10 @@
     $('f_zip').addEventListener('input', fx17Zip);
     $('f_zip').addEventListener('change', fx17Zip);
     // 自動入力のようにまとめて入った時は、郵便番号の住所へ直す。手で打って合わなくなった時は直さず、赤字で知らせて送れないようにする（打った中身を消さない）
-    $('f_address').addEventListener('input', function (e) { if (!e.inputType || e.inputType === 'insertReplacementText') fx17Keep(false); });
+    $('f_address').addEventListener('input', function (e) {
+      if (!e.inputType || e.inputType === 'insertReplacementText') fx17Keep(false);
+      else fx17.typed = (this.value || '').replace(/^\s+|\s+$/g, '');   // 12/19 11番の2：自分で打った住所を覚えておく
+    });
     $('f_area').addEventListener('change', function () { fx17Keep(false); });
     $('form').addEventListener('change', fx17RenderTime);
     $('doneMsg').addEventListener('click', function (e) {

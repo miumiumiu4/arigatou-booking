@@ -16,9 +16,15 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   const browser = await chromium.launch();
   const page = await (await browser.newContext({ ...devices['iPhone 13'] })).newPage();
   const errs = []; page.on('pageerror', e => errs.push(e.message));
-  await page.route(/script\.google\.com/, r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, id: 'T1109-001' }) }));
+  // 12/19：送り先（?aki=）が無いと送れないので、作りものの C999 の窓口につなぐ
+  const C999 = 'https://script.google.com/macros/s/TESTC999xyz/exec';
+  await page.route(/^https:\/\/script\.google\.com\//, r => {
+    const cb = new URL(r.request().url()).searchParams.get('callback');
+    if (cb) return r.fulfill({ status: 200, contentType: 'text/javascript', body: cb + '(' + JSON.stringify({ ok: true, areaLabel: '東京都千代田区', slots: [{ date: '2027-01-06', windowNo: 2, label: '②12:00〜14:00', status: '○' }] }) + ');' });
+    return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"jobId":"C999-R270104-0008","status":"受付"}' });
+  });
   await page.route(/zipcloud\.ibsnet\.co\.jp/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: new URL(r.request().url()).searchParams.get('callback') + '(' + JSON.stringify({ status: 200, results: [{ address1: '東京都', address2: '千代田区', address3: '千代田' }] }) + ');' }));
-  await page.goto(url + '?src=klp');
+  await page.goto(url + '?src=klp&aki=' + encodeURIComponent(C999));
   await page.getByRole('button', { name: 'はい' }).click();
   await page.getByRole('button', { name: 'ご予約フォームへ進む' }).click();
   await page.waitForTimeout(900);

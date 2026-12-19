@@ -17,8 +17,13 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   const page = await ctx.newPage();
   const prod = [], testRecv = [], logged = [], errs = [];
   page.on('pageerror', e => errs.push(e.message));
-  await page.route(/script\.google\.com/, r => {
+  // 12/19 指示箱11番の7・8：送り先（?aki=）が無いと送れなくなったので、作りものの C999 の窓口につないで通す
+  const C999 = 'https://script.google.com/macros/s/TESTC999xyz/exec';
+  await page.route(/^https:\/\/script\.google\.com\//, r => {
     const u = r.request().url(), body = JSON.parse(r.request().postData() || '{}');
+    const cb = new URL(u).searchParams.get('callback');
+    if (cb) return r.fulfill({ status: 200, contentType: 'text/javascript', body: cb + '(' + JSON.stringify({ ok: true, areaLabel: '東京都千代田区', slots: [{ date: '2027-01-06', windowNo: 2, label: '②12:00〜14:00', status: '○' }] }) + ');' });
+    if (body.kind === 'aki.book') { testRecv.push(body); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"jobId":"C999-R270104-0007","status":"受付"}' }); }
     if (u.includes('AKfycbwzgjuZ_')) { prod.push(body); return r.abort(); }
     if (body.event) { logged.push(body); return r.fulfill({ status: 200, body: '{}' }); }
     testRecv.push(body);
@@ -27,7 +32,7 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   await page.route(/zipcloud\.ibsnet\.co\.jp/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: new URL(r.request().url()).searchParams.get('callback') + '(' + JSON.stringify({ status: 200, results: [{ address1: '東京都', address2: '千代田区', address3: '千代田' }] }) + ');' }));
   const snap = async n => { if (shots) await page.screenshot({ path: path.join(shots, n + '.png'), fullPage: n.includes('form') || n.includes('done') }); };
 
-  await page.goto(url + '?src=klp');
+  await page.goto(url + '?src=klp&aki=' + encodeURIComponent(C999));
   await page.getByRole('button', { name: 'はい' }).waitFor();
   assert.match(await page.locator('.testband').innerText(), /テスト用のページです/);
   assert.match(await page.title(), /^【テスト】/);
@@ -59,11 +64,7 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   await page.getByRole('button', { name: 'この内容で予約する' }).click();
   await page.getByText('ご予約を受け付けました。').waitFor();
   const done = await page.locator('#doneMsg').innerText();
-  if (cfg.TEST_GAS_URL) {
-    assert.match(done, /T1109-001/); assert.equal(testRecv.length, 1);
-  } else {
-    assert.match(done, /T\d{4}-TEST1/); assert.equal(testRecv.length, 0, '画面だけのときはどこにも送らない');
-  }
+  assert.match(done, /C999-R270104-0007/); assert.equal(testRecv.length, 1, '送信は aki.book の1回');
   // 送信後は案内係チャット（部品と絵は ../welcome/ から読む）。紹介リンクは会話の最後
   const tc = page.locator('#thanksPanel');
   await tc.getByRole('button', { name: /ブルやん/ }).waitFor();

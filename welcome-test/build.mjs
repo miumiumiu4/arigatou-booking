@@ -15,7 +15,7 @@ if (AKI_URL && (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exe
   throw new Error('config.json の AKI_URL がおかしい: ' + AKI_URL);
 }
 function PROD_GAS_RE() { return /https:\/\/script\.google\.com\/macros\/s\/AKfycbwzgjuZ_[A-Za-z0-9_-]+\/exec/; }
-const FIX_PART = readFileSync(join(here, 'fix1205-part.js'), 'utf8') + readFileSync(join(here, 'fix17-part.js'), 'utf8');
+const FIX_PART = readFileSync(join(here, 'fix1205-part.js'), 'utf8') + readFileSync(join(here, 'fix17-part.js'), 'utf8') + readFileSync(join(here, 'fix19-part.js'), 'utf8');
 const AKI_PART = readFileSync(join(here, 'aki-part.js'), 'utf8').replace('__AKI_URL__', JSON.stringify(AKI_URL)).replace('__AKI_PROD_RE__', PROD_GAS_RE().toString());
 const PROD_GAS = /https:\/\/script\.google\.com\/macros\/s\/AKfycbwzgjuZ_[A-Za-z0-9_-]+\/exec/;
 if (TEST_GAS_URL && (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(TEST_GAS_URL) || PROD_GAS.test(TEST_GAS_URL))) {
@@ -32,6 +32,11 @@ const BAND_CSS = `
   .bk .akihead { font-weight: 800; font-size: 16px; margin: 8px 0 4px; }
   .bk .akidemo { background: #ffd400; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700; margin: 4px 0; }
   .bk .akihint, .bk .akinote { font-size: 13px; color: var(--muted); margin: 6px 0; }
+  .bk .akilostmsg { background: #fdecea; border: 2px solid #c0392b; border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-size: 14px; line-height: 1.6; }
+  .bk .akitbl tr.akilostrow th, .bk .akitbl tr.akilostrow td { outline: 2px solid #c0392b; outline-offset: -2px; background: #fdecea; }
+  .bk .akitbl tr.akilostrow th small { color: #c0392b; font-weight: 700; }
+  .fx19nodest { background: #fdecea; border: 2px solid #c0392b; color: #7a1c12; font-weight: 700; padding: 10px 14px; font-size: 14px; line-height: 1.6; }
+  .bk #petMoreRow .radios label { margin-bottom: 4px; }
   .bk .akitbl { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; border-radius: 8px; overflow: hidden; }
   .bk .akitbl th, .bk .akitbl td { border: 1px solid var(--line); text-align: center; padding: 4px 2px; font-size: 13px; }
   .bk .akitbl thead th { background: #f3f6fa; font-weight: 700; font-size: 12px; line-height: 1.3; }
@@ -95,7 +100,7 @@ const BAND_CSS = `
   .donemsg .sendsec { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; }
   .bk .unknownhint { font-size: 13px; color: var(--muted); margin: 6px 0 10px; }
 `;
-const MODE = TEST_GAS_URL ? '送った内容は【テスト】のシートに入ります。本番の予約台帳には入りません。' : '送っても、どこにも保存されません（画面で確かめるだけ）。本番の予約台帳には入りません。';
+const MODE = TEST_GAS_URL ? '送った内容は【テスト】のシートに入ります。本番の予約台帳には入りません。' : '案内のリンク（最後に ?aki=… が付いたもの）から開くと、試験用の予約台帳（C999）に入ります。それ以外の開き方では送れません（12/19）。本番の予約台帳には入りません。';
 const BAND = `<div class="testband" role="note">テスト用のページです<small>${MODE}確認メールは、C999 につないだ時だけ2通届きます。</small></div>\n  `;
 
 const FAKE = `
@@ -104,6 +109,8 @@ const FAKE = `
   var testSeq = 0;
   function testSend(data) {
     window.__lastTestBooking = data;
+    // 12/19 指示箱11番の7・8：送り先が無い時は、見本の受付番号を出さずに止める
+    if (!fx19Dest()) return Promise.reject(akiFail(FX19_NO_DEST));
     // 12/3 段階0：C999 の窓口があれば、送信は aki.book の1回だけ（予約台帳に C999-R… の行。ほかへは送らない）
     if (AKI_URL) return akiBook(data).then(function (id) {
       return { text: function () { return Promise.resolve(JSON.stringify({ ok: true, id: id })); } };
@@ -185,6 +192,13 @@ const R = [
   ['<small> 円（税込・駐車場代別）</small></div></div>\n\n        <h3 style="margin-top:20px">2. ご予約情報を入力する</h3>', '<small> 円（税込・駐車場代別）</small></div></div>\n        <div class="worktime" id="workTime" hidden></div>\n\n        <h3 style="margin-top:20px">2. ご予約情報を入力する</h3>', 1],
   ['<input type="text" id="f_address" name="address" autocomplete="off">', '<input type="text" id="f_address" name="address" autocomplete="off" placeholder="番地・建物名・部屋番号まで">', 1],
   ['<p class="note">※ご希望日での対応が難しい場合は、ご予約から48時間以内に、別の日程をご相談するご連絡をいたします。</p>', '<p class="note datenote">※ご希望日での対応が難しい場合は、ご予約から48時間以内に、別の日程をご相談するご連絡をいたします。</p>\n        <div class="fx17faq" id="fx17faq" hidden></div>', 1],
+  // ---- 12/19 指示箱11番（12/18 夜の全体テストの意見。テスト版だけ） ----
+  // 5. ペットありの時：種類（いくつでも）と、水槽・ケージの有無と大きさ（60×45cm以上は相談）
+  ['<div id="petCountRow" hidden><label for="f_petCount">ペットの数</label><input type="number" id="f_petCount" name="pet_count" min="1" max="20" inputmode="numeric"></div>',
+   '<div id="petCountRow" hidden><label for="f_petCount">ペットの数</label><input type="number" id="f_petCount" name="pet_count" min="1" max="20" inputmode="numeric"></div>\n        <div id="petMoreRow" hidden><label>ペットの種類 <small>あてはまるものを全部</small></label><div class="radios" id="petKind"><label><input type="checkbox" name="pet_kind" value="猫">猫</label><label><input type="checkbox" name="pet_kind" value="犬">犬</label><label><input type="checkbox" name="pet_kind" value="鳥">鳥</label><label><input type="checkbox" name="pet_kind" value="爬虫類">爬虫類</label><label><input type="checkbox" name="pet_kind" value="魚">魚</label><label><input type="checkbox" name="pet_kind" value="その他">その他</label></div><input id="f_petKindOther" autocomplete="off" placeholder="その他の種類（例：うさぎ）" hidden>\n        <label>水槽・ケージ <small>エアコンの近くにあるもの</small></label><div class="radios" id="tank"><label><input type="radio" name="tank" value="なし">なし</label><label><input type="radio" name="tank" value="あり（60×45cmより小さい）">あり（60×45cmより小さい）</label><label><input type="radio" name="tank" value="あり（60×45cm以上）">あり（60×45cm以上）</label></div>\n        <p class="note" id="tankBig" hidden>60×45cm以上の水槽・ケージは、作業の前に担当者からご相談のご連絡をします（エアコンの下にある時は、移していただくか、覆いをかけるご相談をします）。</p></div>', 1],
+  ["    add.push('【ペット】' + (data.pet || '') + (data.pet === 'あり' && data.pet_count ? ' ' + data.pet_count + '匹' : ''));",
+   "    add.push('【ペット】' + (data.pet || '') + (data.pet === 'あり' && data.pet_count ? ' ' + data.pet_count + '匹' : '') + fx19PetMore(data));", 1],
+  ["  akiInit(); fxInit(); fx17Init();\n", "  akiInit(); fxInit(); fx17Init(); fx19Init();\n", 1],
 ];
 
 let out = src;

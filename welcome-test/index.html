@@ -234,6 +234,11 @@
   .bk .akihead { font-weight: 800; font-size: 16px; margin: 8px 0 4px; }
   .bk .akidemo { background: #ffd400; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700; margin: 4px 0; }
   .bk .akihint, .bk .akinote { font-size: 13px; color: var(--muted); margin: 6px 0; }
+  .bk .akilostmsg { background: #fdecea; border: 2px solid #c0392b; border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-size: 14px; line-height: 1.6; }
+  .bk .akitbl tr.akilostrow th, .bk .akitbl tr.akilostrow td { outline: 2px solid #c0392b; outline-offset: -2px; background: #fdecea; }
+  .bk .akitbl tr.akilostrow th small { color: #c0392b; font-weight: 700; }
+  .fx19nodest { background: #fdecea; border: 2px solid #c0392b; color: #7a1c12; font-weight: 700; padding: 10px 14px; font-size: 14px; line-height: 1.6; }
+  .bk #petMoreRow .radios label { margin-bottom: 4px; }
   .bk .akitbl { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; border-radius: 8px; overflow: hidden; }
   .bk .akitbl th, .bk .akitbl td { border: 1px solid var(--line); text-align: center; padding: 4px 2px; font-size: 13px; }
   .bk .akitbl thead th { background: #f3f6fa; font-weight: 700; font-size: 12px; line-height: 1.3; }
@@ -299,7 +304,7 @@
 </style>
 </head>
 <body>
-  <div class="testband" role="note">テスト用のページです<small>送っても、どこにも保存されません（画面で確かめるだけ）。本番の予約台帳には入りません。確認メールは、C999 につないだ時だけ2通届きます。</small></div>
+  <div class="testband" role="note">テスト用のページです<small>案内のリンク（最後に ?aki=… が付いたもの）から開くと、試験用の予約台帳（C999）に入ります。それ以外の開き方では送れません（12/19）。本番の予約台帳には入りません。確認メールは、C999 につないだ時だけ2通届きます。</small></div>
   <header>
     <span class="name">【テスト】ありがとうエアコン</span>
     <span class="hdr-est" id="hdrEst" hidden aria-live="polite"><small>概算</small><span>¥<b id="hdrTotal">8,900</b></span><span class="tax">税込</span></span>
@@ -408,6 +413,9 @@
         <label>ペットの有無 <small>必須</small></label>
         <div class="radios" id="pet"><label><input type="radio" name="pet" value="なし">なし</label><label><input type="radio" name="pet" value="あり">あり</label></div>
         <div id="petCountRow" hidden><label for="f_petCount">ペットの数</label><input type="number" id="f_petCount" name="pet_count" min="1" max="20" inputmode="numeric"></div>
+        <div id="petMoreRow" hidden><label>ペットの種類 <small>あてはまるものを全部</small></label><div class="radios" id="petKind"><label><input type="checkbox" name="pet_kind" value="猫">猫</label><label><input type="checkbox" name="pet_kind" value="犬">犬</label><label><input type="checkbox" name="pet_kind" value="鳥">鳥</label><label><input type="checkbox" name="pet_kind" value="爬虫類">爬虫類</label><label><input type="checkbox" name="pet_kind" value="魚">魚</label><label><input type="checkbox" name="pet_kind" value="その他">その他</label></div><input id="f_petKindOther" autocomplete="off" placeholder="その他の種類（例：うさぎ）" hidden>
+        <label>水槽・ケージ <small>エアコンの近くにあるもの</small></label><div class="radios" id="tank"><label><input type="radio" name="tank" value="なし">なし</label><label><input type="radio" name="tank" value="あり（60×45cmより小さい）">あり（60×45cmより小さい）</label><label><input type="radio" name="tank" value="あり（60×45cm以上）">あり（60×45cm以上）</label></div>
+        <p class="note" id="tankBig" hidden>60×45cm以上の水槽・ケージは、作業の前に担当者からご相談のご連絡をします（エアコンの下にある時は、移していただくか、覆いをかけるご相談をします）。</p></div>
         <label for="f_model">メーカー名と型式番号 <small>任意・わかる範囲で</small></label>
         <input type="text" id="f_model" name="model" autocomplete="off" placeholder="例：ダイキン AN22XXX">
         <label>その他のお掃除 <small>任意</small></label>
@@ -551,6 +559,8 @@
   var testSeq = 0;
   function testSend(data) {
     window.__lastTestBooking = data;
+    // 12/19 指示箱11番の7・8：送り先が無い時は、見本の受付番号を出さずに止める
+    if (!fx19Dest()) return Promise.reject(akiFail(FX19_NO_DEST));
     // 12/3 段階0：C999 の窓口があれば、送信は aki.book の1回だけ（予約台帳に C999-R… の行。ほかへは送らない）
     if (AKI_URL) return akiBook(data).then(function (id) {
       return { text: function () { return Promise.resolve(JSON.stringify({ ok: true, id: id })); } };
@@ -616,8 +626,14 @@
   // 11/26：まず同じ住所の中継（/aki-api、Cloudflare）に聞く。Google アカウントが複数ログインしているブラウザでも止まらない。
   //   中継が無い所（手元のファイル・GitHub Pages）や中継が失敗した時は、今までどおり直接聞く
   function akiRelayOk() { return /^https?:$/.test(location.protocol) && !/github\.io$/.test(location.hostname); }
+  // 12/19 指示箱11番の3：Edge で○×が出なかった。<script> で読む形（JSONP）が止められても、ふつうの読み込み（fetch）でもう1回聞く
+  function akiGetPlain(qs) {
+    return fetch(AKI_URL + '?' + qs, { cache: 'no-store', credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (t) {
+      var j = JSON.parse(t); if (!j || typeof j !== 'object') throw new Error('plain'); return j;
+    });
+  }
   function akiGet(qs) {
-    var direct = function () { return akiJsonp(AKI_URL + '?' + qs); };
+    var direct = function () { return akiJsonp(AKI_URL + '?' + qs).catch(function (e) { aki.via = 'fetch'; return akiGetPlain(qs).catch(function () { throw e; }); }); };
     if (!akiRelayOk()) return direct();
     return fetch('/aki-api?u=' + encodeURIComponent(AKI_URL) + '&' + qs, { cache: 'no-store' })
       .then(function (r) { if (!/json/.test(r.headers.get('content-type') || '')) throw new Error('relay'); return r.json(); })
@@ -668,9 +684,18 @@
       aki.loading = false;
       if (!o || !o.ok) { aki.slots = []; aki.msg = (o && o.error) || 'いま空きを読めません。「ほかの日を相談する」からご希望日をお送りください。'; }
       else { aki.slots = o.slots || []; aki.areaLabel = o.areaLabel || ''; aki.msg = o.note || ''; }
+      // 12/19 指示箱11番の1：選んでいた○が×になった時（読み直し・送った時に埋まっていた）は、黙って外さず「埋まりました」と出し、その日を目立たせる
+      var before = aki.picks.slice(); if (aki.forceLost) { before.unshift(aki.forceLost); }
       aki.picks = aki.picks.filter(function (p) { return aki.slots.some(function (s) { return s.date === p.date && s.windowNo === p.windowNo && s.status === '○'; }); });
+      var lost = before.filter(function (p) { return !aki.picks.some(function (q) { return q.date === p.date && q.windowNo === p.windowNo; }); });
       aki.picked = aki.picks[0] || null;
       aki.page = 0;
+      aki.lost = lost; aki.forceLost = null;
+      if (lost.length) {
+        var dates = []; aki.slots.forEach(function (s) { if (dates.indexOf(s.date) < 0) dates.push(s.date); });
+        var at = dates.indexOf(lost[0].date); if (at >= 0) aki.page = Math.floor(at / 7);
+        track('空き：選んでいた枠が埋まった', lost.map(function (p) { return p.date + ' 枠' + p.windowNo; }).join(' '));
+      }
       akiRender();
       track('空き表示', (aki.slots.length ? '表あり' : '表なし') + ' 枠数:' + need);
     }, function () {
@@ -689,6 +714,10 @@
     // 版17：年/月/日で選ぶ古い欄は、「ほかの日を相談する」を押した時だけ出す
     document.querySelectorAll('.bk .dateblk, .bk .datenote').forEach(function (b) { b.hidden = !aki.manual; });
     var h = '<div class="akihead">空いている日時から選ぶ</div>';
+    if (aki.lost && aki.lost.length && !aki.loading) {
+      h += '<div class="akilostmsg" role="alert"><b>選んでいた日時が埋まりました。選び直してください。</b><br>' + aki.lost.map(function (p) { return akiDateLabel(p.date) + ' ' + esc(akiArrive(p.label)); }).join('、') + ' は、ほかの方の予約が先に入りました（表で赤く囲んだ日です）。'
+        + (aki.picks.length ? '<br>いまは、残っていた希望が上から順に第1希望になっています（' + aki.picks.map(function (p, i) { return '第' + (i + 1) + '：' + akiDateLabel(p.date); }).join('、') + '）。よければこのまま送るか、○を選び直してください。' : '<br>○を選び直してから、もう一度「この内容で予約する」を押してください（まだ予約は入っていません）。') + '</div>';
+    }
     if (!AKI_URL) h += '<p class="akidemo">【試し】いまは作りものの空きです（本物のデスクとはまだつながっていません）</p>';
     if (!aki.zip) h += '<p class="akihint">郵便番号を入れると空きが出ます。</p>';
     else if (aki.loading) h += '<p class="akihint">空きを調べています…（10秒ほどかかることがあります）</p>';
@@ -708,7 +737,8 @@
       h += '<table class="akitbl"><thead><tr><th>日付</th>' + labels.map(function (l) { var m = String(l).match(/^([①②③])?\s*(.*)$/); var end = fx17EndLabel(l); return '<th><span class="akiarr">到着 ' + esc(fx17ArriveShort(l)) + '</span>' + (end ? '<span class="akiend">終了目安<br>' + esc(end) + '</span>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>';
       shown.forEach(function (d) {
         var w = new Date(d + 'T00:00:00Z').getUTCDay();
-        h += '<tr><th class="' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + akiDateLabel(d) + '</th>';
+        var lostDay = (aki.lost || []).some(function (p) { return p.date === d; });
+        h += '<tr' + (lostDay ? ' class="akilostrow"' : '') + '><th class="' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + akiDateLabel(d) + (lostDay ? '<br><small>埋まりました</small>' : '') + '</th>';
         [1, 2, 3].forEach(function (k) {
           var s = aki.slots.find(function (x) { return x.date === d && x.windowNo === k; });
           var at = akiPickIndex(d, k), sel = at >= 0;
@@ -736,6 +766,7 @@
         if (at >= 0) aki.picks.splice(at, 1);
         else if (s && aki.picks.length < 3) aki.picks.push({ date: s.date, windowNo: s.windowNo, label: s.label });
         aki.picked = aki.picks[0] || null;
+        aki.lost = [];
         $('formMsg').hidden = true;
         track('空き選択', (s ? s.date + ' 枠' + s.windowNo : '') + ' 選んだ数:' + aki.picks.length);
       } else if (b.dataset.aki === 'prev') aki.page--;
@@ -830,8 +861,8 @@
       .then(function (j) {
         if (akiBookDone(j)) { var id = String(j.jobId); akiAfterSent(); return id; }
         if (j && j.error === 'taken') {
-          aki.picks.shift(); aki.picked = aki.picks[0] || null; aki.slots = null; aki.zip = ''; aki.memoId = ''; akiLoad(); $('akiBox').scrollIntoView({ block: 'center' });
-          throw akiFail(j.message || '選んだ日時を受け付けられませんでした');
+          aki.forceLost = aki.picks.shift(); aki.picked = aki.picks[0] || null; aki.slots = null; aki.zip = ''; aki.memoId = ''; akiLoad(); $('akiBox').scrollIntoView({ block: 'center' });
+          throw akiFail('選んでいた日時が埋まりました。選び直してください（まだ予約は入っていません）。');
         }
         if (j && /^(bad_zip|bad_input|off)$/.test(j.error || '') && j.message) throw akiFail(j.message);
         throw akiFail(AKI_FAIL_MSG);
@@ -1008,7 +1039,19 @@
     var a = fx17.addr, el = $('f_address'), sel = $('f_area'); if (!a) return;
     var fixed = false;
     if (sel.value !== a.area) { sel.value = a.area; fixed = true; }
-    if (fx17AddrBad(el.value) || !(el.value || '').trim()) { el.value = a.full; fixed = true; }
+    // 12/19 指示箱11番の2：書いてある文字は消さない（前は合わない時に郵便番号の住所で上書きしていた。郵便番号の読み込みが遅れて
+    //   番地を打ったあとに返ってきた時や、ブラウザの自動入力が別の住所を入れた時に、番地が消えて自動入力の住所に戻っていた）。
+    //   空なら郵便番号の住所を入れる。番地だけ（または町名から）なら頭に足す。それ以外は赤字で知らせるだけ（送る前に止まる）
+    var v = (el.value || '').replace(/^\s+|\s+$/g, '');
+    if (!v) { el.value = a.full; fixed = true; }
+    else if (fx17AddrBad(v)) {
+      var town = a.full.slice((a.pref + a.city).length);
+      if (town && v.replace(/\s+/g, '').indexOf(town) === 0) { el.value = a.pref + a.city + v; fixed = true; }
+      else if (!/[都道府県市区郡]/.test(v) && v.indexOf(a.city) < 0) { el.value = a.full + v; fixed = true; }
+      // ブラウザの自動入力が別の住所を入れた時：前に自分で打っていた住所（郵便番号と合うもの）があれば、それに戻す（番地を消さない）
+      else if (fx17.typed && !fx17AddrBad(fx17.typed)) { el.value = fx17.typed; fixed = true; }
+      else { el.value = a.full; fixed = true; }   // 12/5 のまま：合わない住所は郵便番号の住所に直す
+    }
     if (fixed || focus) {
       $('zipNote').textContent = '「' + a.full + '」まで入れました。番地・建物名・部屋番号だけ入れてください。';
       fxMark(sel, ''); fxMark(el, '');
@@ -1102,7 +1145,10 @@
     $('f_zip').addEventListener('input', fx17Zip);
     $('f_zip').addEventListener('change', fx17Zip);
     // 自動入力のようにまとめて入った時は、郵便番号の住所へ直す。手で打って合わなくなった時は直さず、赤字で知らせて送れないようにする（打った中身を消さない）
-    $('f_address').addEventListener('input', function (e) { if (!e.inputType || e.inputType === 'insertReplacementText') fx17Keep(false); });
+    $('f_address').addEventListener('input', function (e) {
+      if (!e.inputType || e.inputType === 'insertReplacementText') fx17Keep(false);
+      else fx17.typed = (this.value || '').replace(/^\s+|\s+$/g, '');   // 12/19 11番の2：自分で打った住所を覚えておく
+    });
     $('f_area').addEventListener('change', function () { fx17Keep(false); });
     $('form').addEventListener('change', fx17RenderTime);
     $('doneMsg').addEventListener('click', function (e) {
@@ -1112,6 +1158,31 @@
       track('完了画面のFAQ', open ? '開く' : '閉じる');
     });
     fx17RenderTime();
+  }
+
+  // ---------- テスト版だけ：12/19 指示箱11番の直し（12/18 夜の全体テストの意見） ----------
+  // 5. ペットの種類と、水槽・ケージ（60×45cm以上は相談）。備考の【ペット】の行に書く
+  function fx19PetMore(data) {
+    if (data.pet !== 'あり') return '';
+    var kinds = Array.prototype.slice.call(document.querySelectorAll('input[name=pet_kind]:checked')).map(function (c) { return c.value; });
+    var other = ($('f_petKindOther') && $('f_petKindOther').value || '').trim().slice(0, 30);
+    if (other) kinds.push(other);
+    var tank = document.querySelector('input[name=tank]:checked');
+    return (kinds.length ? '（' + kinds.join('・') + '）' : '') + (tank ? ' 水槽・ケージ：' + tank.value + (tank.value === 'あり（60×45cm以上）' ? '【要相談】' : '') : '');
+  }
+  // 7・8. 送り先（?aki= の C999）につながっていない時は、送らずに止める（前は見本の受付番号 T… を出して「受け付けました」に見えた）
+  var FX19_NO_DEST = 'このページは予約の受け口につながっていません。送っていないので、まだ受付にはなっていません。案内のリンク（最後に「?aki=…」が付いたもの）から開き直してください。';
+  function fx19Dest() { return !!(AKI_URL || CONFIG.GAS_URL); }
+  function fx19Init() {
+    document.querySelectorAll('input[name=pet]').forEach(function (r) { r.addEventListener('change', function () { var row = $('petMoreRow'); if (row) row.hidden = !(r.checked && r.value === 'あり'); }); });
+    document.querySelectorAll('input[name=tank]').forEach(function (r) { r.addEventListener('change', function () { var n = $('tankBig'); if (n) n.hidden = !(r.checked && r.value === 'あり（60×45cm以上）'); }); });
+    var oth = document.querySelector('input[name=pet_kind][value=その他]');
+    if (oth) oth.addEventListener('change', function () { $('f_petKindOther').hidden = !oth.checked; });
+    if (!fx19Dest() && !/[?&](thanks|faq)=/.test(location.search)) {
+      var b = document.createElement('div'); b.className = 'fx19nodest'; b.setAttribute('role', 'alert'); b.id = 'fx19nodest';
+      b.textContent = FX19_NO_DEST;
+      var band = document.querySelector('.testband'); if (band) band.parentNode.insertBefore(b, band.nextSibling);
+    }
   }
 
   // ---------- 画面 ----------
@@ -1248,7 +1319,7 @@
     renderEst();
   }
   document.querySelectorAll('input[name=pet]').forEach(function (r) { r.addEventListener('change', function () { $('petCountRow').hidden = !(r.checked && r.value === 'あり'); }); });
-  akiInit(); fxInit(); fx17Init();
+  akiInit(); fxInit(); fx17Init(); fx19Init();
   $('f_nominate').addEventListener('change', function () { $('nominateRow').hidden = !$('f_nominate').checked; renderEst(); });
   // 作業希望日は明後日以降（日本時間）
   (function () {
@@ -1333,7 +1404,7 @@
     var note = data.note || '';
     var add = [];
     add.push('【ふりがな】' + (data.kana || ''));
-    add.push('【ペット】' + (data.pet || '') + (data.pet === 'あり' && data.pet_count ? ' ' + data.pet_count + '匹' : ''));
+    add.push('【ペット】' + (data.pet || '') + (data.pet === 'あり' && data.pet_count ? ' ' + data.pet_count + '匹' : '') + fx19PetMore(data));
     if (data.model) add.push('【メーカー・型番】' + data.model);
     if (st.tenkase) add.push('【天カセ】' + st.tenkase + '台（対応地域の確認が要ります）');
     if (extras.length) add.push('【その他のお掃除】' + extras.join('、'));

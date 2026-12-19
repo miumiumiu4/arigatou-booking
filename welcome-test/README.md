@@ -10,7 +10,7 @@
 - 上に黄色い帯「テスト用のページです」、上の帯の名前とタブの題に【テスト】
 - 検索に出さない（`noindex`）
 - 送り先：`config.json` の `TEST_GAS_URL`
-  - 空のあいだは **画面だけ**：どこにも送らず、受付番号 `T1109-TEST1` のような番号を出す
+  - 空のあいだは、ページの URL の後ろに `?aki=<C999 のウェブアプリ>` を付けて開いた時だけ送れる（C999 の予約台帳に1行）。`?aki=` が無い時は送らずに止め、赤い帯と案内を出す（12/19 指示箱11番の7・8：前は見本の受付番号 `T…-TEST1` を出して「受け付けました」に見えた）
   - 入れると、【テスト】予約フォームの受け口（`receiver/`）のシートに1件1行で入る。番号は `T1109-001`
 - 本番の予約 GAS へは1回も送らない（`build.mjs` が本番の URL の残りを見つけたら止まる）
 - 確認メールは届かない（受け口はメールを送らない）
@@ -32,6 +32,7 @@ node welcome-test/build.mjs
 
 ```
 NODE_PATH=$(npm root -g) node welcome-test/test/e2e.cjs     # スマホの大きさで通し
+NODE_PATH=$(npm root -g) node welcome-test/test/fix19.cjs   # 12/19 の直し（埋まった時・番地・JSONPが止められた時・ペット・遅い・途中で切れた）
 node welcome-test/test/receiver.test.mjs                   # 受け口
 ```
 

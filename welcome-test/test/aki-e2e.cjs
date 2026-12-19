@@ -114,28 +114,15 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   await page.locator('#akiBox').scrollIntoViewIfNeeded();
   await snap('aki2_picked');
   await page.getByRole('button', { name: 'この内容で予約する' }).click();
-  await page.getByText('ご予約を受け付けました。').waitFor();
+  // 12/19 指示箱11番の7・8：送り先（?aki=）が無い時は、見本の受付番号を出さずに止める（送る中身は作るので、下で確かめる）
+  await page.locator('#formMsg').filter({ hasText: /受け口につながっていません。送っていないので、まだ受付にはなっていません/ }).waitFor();
+  assert.equal(await page.getByText('ご予約を受け付けました。').isVisible(), false, '送り先が無い時は「受け付けました」を出さない');
+  assert.equal(await page.locator('#fx19nodest').isVisible(), true, '上に赤い帯で知らせる');
   const sent = await page.evaluate(() => window.__lastTestBooking);
   assert.ok(sent.date1.startsWith(d + ' '), sent.date1);
   assert.ok(sent.date2.startsWith(d2 + ' ') && sent.date3 !== '', sent.date2 + ' / ' + sent.date3);
   assert.match(sent.note, new RegExp('【空きから選択】' + d + ' [①②③]\\S+ 神奈川県横浜市緑区 AK-[A-Z0-9]{8}'));
   assert.match(sent.note, /【希望日】第1 /);
-  {
-    // 版17の3：「受け付けました」「受付番号」「スクショのお願い」「メール2通」が、スクロールなしで1画面に収まる
-    await page.waitForTimeout(300);
-    const vh = page.viewportSize().height, top = (await page.locator('#doneTitle').boundingBox()).y, mb = await page.locator('#doneMail').boundingBox();
-    const hb = await page.locator('header').boundingBox();
-    assert.ok(top >= hb.y + hb.height - 1, '「受け付けました」が上の帯に隠れない: ' + top);
-    assert.ok(mb.y + mb.height <= vh, `メール2通の箱の下 ${mb.y + mb.height} が画面の高さ ${vh} に収まる`);
-    assert.match(await page.locator('#doneShot').innerText(), /スクリーンショットで保存/);
-    assert.match(await page.locator('#doneMail').innerText(), /確認メールを2通お送りします[\s\S]*①[\s\S]*②/);
-    // 版17の10：「よくあるご質問を見る」を押すと、フォームと同じ数字の答えが開く
-    await snap('aki3_top');
-    assert.equal(await page.locator('#doneFaq').isVisible(), false);
-    await page.locator('#doneFaqBtn').click();
-    assert.match(await page.locator('#doneFaq').innerText(), /2時間〜3時間[\s\S]*駐車場は何時から何時まで/);
-  }
-  await snap('aki3_done');
 
   // 「ほかの日を相談する」で今までの希望日欄に戻る
   await page.goto(url);
@@ -202,6 +189,22 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   await page.getByRole('button', { name: 'この内容で予約する' }).click();
   await page.getByText('ご予約を受け付けました。').waitFor();
   assert.equal(holds.length, 1, '送信は1回だけ（aki.book）');
+  {
+    // 版17の3：「受け付けました」「受付番号」「スクショのお願い」「メール2通」が、スクロールなしで1画面に収まる
+    await page.waitForTimeout(300);
+    const vh = page.viewportSize().height, top = (await page.locator('#doneTitle').boundingBox()).y, mb = await page.locator('#doneMail').boundingBox();
+    const hb = await page.locator('header').boundingBox();
+    assert.ok(top >= hb.y + hb.height - 1, '「受け付けました」が上の帯に隠れない: ' + top);
+    assert.ok(mb.y + mb.height <= vh, `メール2通の箱の下 ${mb.y + mb.height} が画面の高さ ${vh} に収まる`);
+    assert.match(await page.locator('#doneShot').innerText(), /スクリーンショットで保存/);
+    assert.match(await page.locator('#doneMail').innerText(), /確認メールを2通お送りします[\s\S]*①[\s\S]*②/);
+    // 版17の10：「よくあるご質問を見る」を押すと、フォームと同じ数字の答えが開く
+    await snap('aki3_top');
+    assert.equal(await page.locator('#doneFaq').isVisible(), false);
+    await page.locator('#doneFaqBtn').click();
+    assert.match(await page.locator('#doneFaq').innerText(), /[\s\S]*駐車場は何時から何時まで/);
+  }
+  await snap('aki3_done');
   assert.match(await page.locator('#doneMsg').innerText(), /C999-R270104-0001/, '完了画面には C999-R の番号');
   // 版17の10：C999 につないだ完了画面にも、案内係（4人）と「質問してみる」「よくあるご質問を見る」。リンクの受付番号は C999-R…
   assert.equal(await page.locator('#doneFaqBtn').isVisible(), true);

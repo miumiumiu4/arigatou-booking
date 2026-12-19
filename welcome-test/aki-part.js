@@ -43,8 +43,14 @@
   // 11/26：まず同じ住所の中継（/aki-api、Cloudflare）に聞く。Google アカウントが複数ログインしているブラウザでも止まらない。
   //   中継が無い所（手元のファイル・GitHub Pages）や中継が失敗した時は、今までどおり直接聞く
   function akiRelayOk() { return /^https?:$/.test(location.protocol) && !/github\.io$/.test(location.hostname); }
+  // 12/19 指示箱11番の3：Edge で○×が出なかった。<script> で読む形（JSONP）が止められても、ふつうの読み込み（fetch）でもう1回聞く
+  function akiGetPlain(qs) {
+    return fetch(AKI_URL + '?' + qs, { cache: 'no-store', credentials: 'omit' }).then(function (r) { return r.text(); }).then(function (t) {
+      var j = JSON.parse(t); if (!j || typeof j !== 'object') throw new Error('plain'); return j;
+    });
+  }
   function akiGet(qs) {
-    var direct = function () { return akiJsonp(AKI_URL + '?' + qs); };
+    var direct = function () { return akiJsonp(AKI_URL + '?' + qs).catch(function (e) { aki.via = 'fetch'; return akiGetPlain(qs).catch(function () { throw e; }); }); };
     if (!akiRelayOk()) return direct();
     return fetch('/aki-api?u=' + encodeURIComponent(AKI_URL) + '&' + qs, { cache: 'no-store' })
       .then(function (r) { if (!/json/.test(r.headers.get('content-type') || '')) throw new Error('relay'); return r.json(); })
@@ -95,9 +101,18 @@
       aki.loading = false;
       if (!o || !o.ok) { aki.slots = []; aki.msg = (o && o.error) || 'いま空きを読めません。「ほかの日を相談する」からご希望日をお送りください。'; }
       else { aki.slots = o.slots || []; aki.areaLabel = o.areaLabel || ''; aki.msg = o.note || ''; }
+      // 12/19 指示箱11番の1：選んでいた○が×になった時（読み直し・送った時に埋まっていた）は、黙って外さず「埋まりました」と出し、その日を目立たせる
+      var before = aki.picks.slice(); if (aki.forceLost) { before.unshift(aki.forceLost); }
       aki.picks = aki.picks.filter(function (p) { return aki.slots.some(function (s) { return s.date === p.date && s.windowNo === p.windowNo && s.status === '○'; }); });
+      var lost = before.filter(function (p) { return !aki.picks.some(function (q) { return q.date === p.date && q.windowNo === p.windowNo; }); });
       aki.picked = aki.picks[0] || null;
       aki.page = 0;
+      aki.lost = lost; aki.forceLost = null;
+      if (lost.length) {
+        var dates = []; aki.slots.forEach(function (s) { if (dates.indexOf(s.date) < 0) dates.push(s.date); });
+        var at = dates.indexOf(lost[0].date); if (at >= 0) aki.page = Math.floor(at / 7);
+        track('空き：選んでいた枠が埋まった', lost.map(function (p) { return p.date + ' 枠' + p.windowNo; }).join(' '));
+      }
       akiRender();
       track('空き表示', (aki.slots.length ? '表あり' : '表なし') + ' 枠数:' + need);
     }, function () {
@@ -116,6 +131,10 @@
     // 版17：年/月/日で選ぶ古い欄は、「ほかの日を相談する」を押した時だけ出す
     document.querySelectorAll('.bk .dateblk, .bk .datenote').forEach(function (b) { b.hidden = !aki.manual; });
     var h = '<div class="akihead">空いている日時から選ぶ</div>';
+    if (aki.lost && aki.lost.length && !aki.loading) {
+      h += '<div class="akilostmsg" role="alert"><b>選んでいた日時が埋まりました。選び直してください。</b><br>' + aki.lost.map(function (p) { return akiDateLabel(p.date) + ' ' + esc(akiArrive(p.label)); }).join('、') + ' は、ほかの方の予約が先に入りました（表で赤く囲んだ日です）。'
+        + (aki.picks.length ? '<br>いまは、残っていた希望が上から順に第1希望になっています（' + aki.picks.map(function (p, i) { return '第' + (i + 1) + '：' + akiDateLabel(p.date); }).join('、') + '）。よければこのまま送るか、○を選び直してください。' : '<br>○を選び直してから、もう一度「この内容で予約する」を押してください（まだ予約は入っていません）。') + '</div>';
+    }
     if (!AKI_URL) h += '<p class="akidemo">【試し】いまは作りものの空きです（本物のデスクとはまだつながっていません）</p>';
     if (!aki.zip) h += '<p class="akihint">郵便番号を入れると空きが出ます。</p>';
     else if (aki.loading) h += '<p class="akihint">空きを調べています…（10秒ほどかかることがあります）</p>';
@@ -135,7 +154,8 @@
       h += '<table class="akitbl"><thead><tr><th>日付</th>' + labels.map(function (l) { var m = String(l).match(/^([①②③])?\s*(.*)$/); var end = fx17EndLabel(l); return '<th><span class="akiarr">到着 ' + esc(fx17ArriveShort(l)) + '</span>' + (end ? '<span class="akiend">終了目安<br>' + esc(end) + '</span>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>';
       shown.forEach(function (d) {
         var w = new Date(d + 'T00:00:00Z').getUTCDay();
-        h += '<tr><th class="' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + akiDateLabel(d) + '</th>';
+        var lostDay = (aki.lost || []).some(function (p) { return p.date === d; });
+        h += '<tr' + (lostDay ? ' class="akilostrow"' : '') + '><th class="' + (w === 0 ? 'sun' : w === 6 ? 'sat' : '') + '">' + akiDateLabel(d) + (lostDay ? '<br><small>埋まりました</small>' : '') + '</th>';
         [1, 2, 3].forEach(function (k) {
           var s = aki.slots.find(function (x) { return x.date === d && x.windowNo === k; });
           var at = akiPickIndex(d, k), sel = at >= 0;
@@ -163,6 +183,7 @@
         if (at >= 0) aki.picks.splice(at, 1);
         else if (s && aki.picks.length < 3) aki.picks.push({ date: s.date, windowNo: s.windowNo, label: s.label });
         aki.picked = aki.picks[0] || null;
+        aki.lost = [];
         $('formMsg').hidden = true;
         track('空き選択', (s ? s.date + ' 枠' + s.windowNo : '') + ' 選んだ数:' + aki.picks.length);
       } else if (b.dataset.aki === 'prev') aki.page--;
@@ -257,8 +278,8 @@
       .then(function (j) {
         if (akiBookDone(j)) { var id = String(j.jobId); akiAfterSent(); return id; }
         if (j && j.error === 'taken') {
-          aki.picks.shift(); aki.picked = aki.picks[0] || null; aki.slots = null; aki.zip = ''; aki.memoId = ''; akiLoad(); $('akiBox').scrollIntoView({ block: 'center' });
-          throw akiFail(j.message || '選んだ日時を受け付けられませんでした');
+          aki.forceLost = aki.picks.shift(); aki.picked = aki.picks[0] || null; aki.slots = null; aki.zip = ''; aki.memoId = ''; akiLoad(); $('akiBox').scrollIntoView({ block: 'center' });
+          throw akiFail('選んでいた日時が埋まりました。選び直してください（まだ予約は入っていません）。');
         }
         if (j && /^(bad_zip|bad_input|off)$/.test(j.error || '') && j.message) throw akiFail(j.message);
         throw akiFail(AKI_FAIL_MSG);
