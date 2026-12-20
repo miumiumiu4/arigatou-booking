@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a5cc2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ありがとう現場">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>ありがとう現場</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#1d2a3a;font-family:"Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;font-size:16px;line-height:1.6;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:640px;margin:0 auto}
+header{padding:calc(12px + env(safe-area-inset-top)) 16px 4px}h1{font-size:21px;margin:0}.me{margin:2px 0;color:#0a5cc2;font-weight:700}
+.at{margin:0;color:#5b6b80;font-size:13px}
+.bar{margin:8px 16px;border-radius:10px;padding:8px 12px;font-size:14px}
+.demo{background:#c2410c;color:#fff;font-weight:700;text-align:center;margin:0;border-radius:0}
+.load{background:#e8f0fb;color:#0a5cc2}.old{background:#fdecea;border:2px solid #c0392b;color:#7f1d1d;font-weight:700}.info{background:#fff8e1;border:1px solid #e9c46a}
+.news{background:#ecfdf5;border:2px solid #16a34a}.news b{display:block}.news ul{margin:4px 0 0;padding-left:1.2em}
+.tabs{display:flex;gap:6px;padding:8px 16px;position:sticky;top:0;background:#f4f7fb;z-index:5}
+.tabs button{flex:1;padding:10px 4px;border:1px solid #b8c6d8;border-radius:999px;background:#fff;font:inherit;font-weight:700;color:#0a5cc2}
+.tabs button.on{background:#0a5cc2;color:#fff;border-color:#0a5cc2}
+section{padding:0 16px 24px}
+.card{background:#fff;border:1px solid #d6e0ec;border-radius:12px;margin:10px 0;overflow:hidden}
+.card summary{list-style:none;padding:12px 14px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 8px}.card summary::-webkit-details-marker{display:none}
+.when{font-weight:800}.who{font-size:17px}.sub{color:#5b6b80;font-size:14px}
+.st{grid-column:2;grid-row:1/4;align-self:center;font-size:13px;padding:2px 10px;border-radius:999px;background:#e8eef6}
+.st-確定{background:#dcfce7;color:#14532d}.st-仮押さえ{background:#fff3c4}.st-完了{background:#e5e7eb}
+.bd{border-top:1px solid #e3e9f2;padding:10px 14px 14px}dl{margin:0;display:grid;grid-template-columns:6.5em 1fr;gap:6px 8px}dt{color:#5b6b80;font-size:13px}dd{margin:0;white-space:pre-wrap}
+a.tel{color:#0a5cc2;font-weight:700}
+.empty{color:#5b6b80;background:#fff;border-radius:12px;padding:16px;text-align:center}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 16px}.tools button{padding:10px 14px;border-radius:999px;border:1px solid #b8c6d8;background:#fff;font:inherit;font-size:14px;color:#0a5cc2;font-weight:700}
+.howto{margin:0 16px 24px;font-size:14px;color:#334155;background:#fff;border:1px solid #d6e0ec;border-radius:12px;padding:10px 14px}.howto summary{font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="bar demo" id="demoBar" hidden>見本データのデモです（本物の予約・お客様は出ていません）</p>
+<header><h1>今日の案件</h1><p class="me" id="me"></p><p class="at" id="at"></p></header>
+<div id="state"></div>
+<div id="news"></div>
+<div class="tabs" role="tablist"><button data-k="today" class="on">今日 <span></span></button><button data-k="week">今週 <span></span></button><button data-k="done">終わった分 <span></span></button></div>
+<section id="list"><p class="empty">読み込み中…</p></section>
+<div class="tools">
+  <button id="reload">新しく読む</button>
+  <button id="notifyOn">お知らせをオンにする</button>
+  <button id="tryNotify" hidden>お知らせを試す（デモ）</button>
+</div>
+<details class="howto"><summary>ホーム画面に置く方法</summary>
+<p><b>iPhone：</b>Safari で開き、下の「共有」ボタン（四角から矢印）→「ホーム画面に追加」→「追加」。お知らせは、ホーム画面のアイコンから開いたときだけオンにできます（iOS 16.4 以上）。</p>
+<p><b>Android：</b>Chrome で開き、右上の「︙」→「ホーム画面に追加」（または「アプリをインストール」）。</p>
+<p>日にちの変更・取消は、予約デスクから連絡が来ます。このアプリは読むだけです（ここから台帳は変わりません）。</p>
+</details>
+</div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
