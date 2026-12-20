@@ -6,7 +6,11 @@
  */
 (function () {
   var G = window.GenbaCore, q = new URLSearchParams(location.search);
-  var SRC = q.get('src') || '', STAFF = q.get('staff') || '', T = q.get('t') || '';
+  // URL の中身（窓口・番号・合言葉）は、ホーム画面から開いた時のためにこの端末に覚える（ホーム画面のアイコンは ./ から開くため）
+  var saved = (function () { try { return JSON.parse(localStorage.getItem('genba:url') || 'null'); } catch (e) { return null; } })();
+  if (q.get('src') && q.get('staff') && q.get('t')) { saved = { src: q.get('src'), staff: q.get('staff'), t: q.get('t') }; try { localStorage.setItem('genba:url', JSON.stringify(saved)); } catch (e) {} try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  if (q.get('demo') === '1') saved = null;
+  var SRC = (saved && saved.src) || '', STAFF = (saved && saved.staff) || '', T = (saved && saved.t) || '';
   var LIVE = !!(SRC && STAFF && T && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(SRC));
   var KEY = 'genba:' + (LIVE ? STAFF : 'demo'), NKEY = KEY + ':notified';
   var $ = function (id) { return document.getElementById(id); };

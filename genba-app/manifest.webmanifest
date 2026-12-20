@@ -1,4 +1,7 @@
 {
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
   "name": "ありがとう現場",
   "short_name": "ありがとう現場",
   "description": "自分の今日の案件を見る（ありがとうシステム・試験）",
@@ -7,7 +10,17 @@
   "theme_color": "#0a5cc2",
   "lang": "ja",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }

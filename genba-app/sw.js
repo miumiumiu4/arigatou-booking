@@ -1,5 +1,5 @@
 /* 12/21 指示箱19番「ありがとう現場」：画面の部品だけを端末に置く（電波が無くても画面は開く）。案件の中身は置かない（中身はページが「最後に読めた時刻」つきで持つ）。 */
-var V = 'genba-v1', FILES = ['./', './index.html', './app.js', './core.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+var V = 'genba-v2', FILES = ['./', './index.html', './app.js', './core.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(V).then(function (c) { return c.addAll(FILES); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== V; }).map(function (k) { return caches.delete(k); })); })); self.clients.claim(); });
 self.addEventListener('fetch', function (e) {
