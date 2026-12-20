@@ -777,6 +777,8 @@
         window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
       })
       .catch(function (err) {
+        // 送れなかったことを足あと記録に残す（12/21：予約0件の日に「来たが送れなかった」と「やめた」を見分けるため。個人情報は入れない）
+        track('送信失敗', String((err && err.message) || err).slice(0, 80));
         $('formMsg').textContent = '送信できませんでした。☎080-4177-2272 までご連絡ください。（' + err.message + '）';
         $('formMsg').hidden = false;
         btn.disabled = false; btn.textContent = 'この内容で予約する';
