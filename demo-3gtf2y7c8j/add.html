@@ -1,0 +1,133 @@
+<!doctype html><html lang="ja"><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>予約を足す（見本データのデモ）</title><meta name="robots" content="noindex,nofollow"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#1d2a3a;font-family:"Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;font-size:16px;line-height:1.7}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 2px}.sub{color:#5b6b80;font-size:14px;margin:0 0 12px}
+.test{background:#fff3cd;border:1px solid #e0c060;border-radius:8px;padding:6px 10px;font-size:13px;margin-bottom:12px}
+.card{background:#fff;border:1px solid #d6e0ec;border-radius:12px;padding:14px;margin:0 0 14px}
+.card h2{font-size:17px;margin:0 0 8px;color:#0a5cc2}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input[type=text],input[type=tel],input[type=url],input[type=number],textarea,select{width:100%;padding:10px;border:1px solid #b8c6d8;border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:70px}
+.req{color:#c0392b;font-size:12px;margin-left:4px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg label{display:flex;align-items:center;gap:6px;font-weight:400;margin:0;padding:8px 12px;border:1px solid #b8c6d8;border-radius:999px;background:#fff;cursor:pointer}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid{overflow-x:auto}.grid table{border-collapse:collapse;font-size:14px;min-width:100%}
+.grid th,.grid td{border:1px solid #d6e0ec;padding:4px 6px;text-align:center;white-space:nowrap}
+.grid td.o{color:#0a7a3a;font-weight:700;cursor:pointer;background:#effaf3}.grid td.x{color:#a0a8b4;background:#f3f4f6}
+.grid td.sel{outline:3px solid #0a5cc2}
+.hope{display:grid;grid-template-columns:5em 1fr 1fr;gap:8px;align-items:center;margin:6px 0}
+.hope .mk{font-size:13px;font-weight:700}.hope .mk.ok{color:#0a7a3a}.hope .mk.ng{color:#c0392b}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:999px;background:#0a5cc2;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.btn:disabled{background:#9fb2c9;cursor:default}
+.btn2{padding:10px 14px;border:1px solid #0a5cc2;border-radius:999px;background:#fff;color:#0a5cc2;font:inherit;font-weight:700;cursor:pointer;margin:6px 6px 0 0}
+.box{border-radius:12px;padding:14px;margin:0 0 14px;display:none}.box.on{display:block}
+.stop{background:#fdecea;border:2px solid #c0392b}.warn{background:#e8f1fd;border:2px solid #2d6cdf}.done{background:#eafaf0;border:2px solid #1e8e4e}.wait{background:#fff8e1;border:2px solid #d79b00}
+.box h3{margin:0 0 6px;font-size:17px}.near button{margin:6px 6px 0 0}
+.big{font-size:22px;font-weight:800;letter-spacing:.04em}
+.msg{color:#c0392b;font-size:14px;margin-top:6px}
+</style></head><body><div id="demoBar" style="position:sticky;top:0;z-index:99;background:#c2410c;color:#fff;font-weight:700;text-align:center;padding:8px 10px;font-size:15px;font-family:sans-serif">見本データのデモです（本物の予約・お客様は出ていません。押しても何も保存されません）</div><script>window.__demoAvail=function(){return {"ok":true,"areaLabel":"○○県○○市（テスト）","updated":"2026-12-20T23:56:10.734","slots":[{"date":"2026-12-21","windowNo":1,"status":"×"},{"date":"2026-12-21","windowNo":2,"status":"○"},{"date":"2026-12-21","windowNo":3,"status":"○"},{"date":"2026-12-22","windowNo":1,"status":"○"},{"date":"2026-12-22","windowNo":2,"status":"×"},{"date":"2026-12-22","windowNo":3,"status":"○"},{"date":"2026-12-23","windowNo":1,"status":"○"},{"date":"2026-12-23","windowNo":2,"status":"○"},{"date":"2026-12-23","windowNo":3,"status":"×"},{"date":"2026-12-24","windowNo":1,"status":"○"},{"date":"2026-12-24","windowNo":2,"status":"○"},{"date":"2026-12-24","windowNo":3,"status":"○"},{"date":"2026-12-25","windowNo":1,"status":"○"},{"date":"2026-12-25","windowNo":2,"status":"○"},{"date":"2026-12-25","windowNo":3,"status":"○"},{"date":"2026-12-26","windowNo":1,"status":"×"},{"date":"2026-12-26","windowNo":2,"status":"○"},{"date":"2026-12-26","windowNo":3,"status":"○"},{"date":"2026-12-27","windowNo":1,"status":"○"},{"date":"2026-12-27","windowNo":2,"status":"×"},{"date":"2026-12-27","windowNo":3,"status":"○"},{"date":"2026-12-28","windowNo":1,"status":"○"},{"date":"2026-12-28","windowNo":2,"status":"○"},{"date":"2026-12-28","windowNo":3,"status":"×"},{"date":"2026-12-29","windowNo":1,"status":"○"},{"date":"2026-12-29","windowNo":2,"status":"○"},{"date":"2026-12-29","windowNo":3,"status":"○"},{"date":"2026-12-30","windowNo":1,"status":"○"},{"date":"2026-12-30","windowNo":2,"status":"○"},{"date":"2026-12-30","windowNo":3,"status":"○"},{"date":"2026-12-31","windowNo":1,"status":"×"},{"date":"2026-12-31","windowNo":2,"status":"○"},{"date":"2026-12-31","windowNo":3,"status":"○"},{"date":"2027-01-01","windowNo":1,"status":"○"},{"date":"2027-01-01","windowNo":2,"status":"×"},{"date":"2027-01-01","windowNo":3,"status":"○"},{"date":"2027-01-02","windowNo":1,"status":"○"},{"date":"2027-01-02","windowNo":2,"status":"○"},{"date":"2027-01-02","windowNo":3,"status":"×"},{"date":"2027-01-03","windowNo":1,"status":"○"},{"date":"2027-01-03","windowNo":2,"status":"○"},{"date":"2027-01-03","windowNo":3,"status":"○"}]}};</script><script>
+// デモ用：本物の google.script.run の代わり。どこにも送らず、少し待って「デモです」と返す。
+(function(){var D={
+ deskPageCancel:function(){return {ok:true,msg:"デモです：取消はしていません（本物の台帳には何も書いていません）"}},
+ deskPageMemo:function(){return {ok:true,msg:"デモです：メモは保存していません"}},
+ deskAddPhoneCheck:function(){return {count:0,jobIds:[]}},
+ deskAddFind:function(){return {found:false}},
+ deskAddSubmit:function(){return {ok:false,message:"デモです：台帳には入れていません（本物の予約は作られません）"}},
+ deskAddAvail:function(){return window.__demoAvail()}
+};
+function runner(ok,ng){var r={};r.withSuccessHandler=function(f){return runner(f,ng)};r.withFailureHandler=function(f){return runner(ok,f)};
+ Object.keys(D).forEach(function(k){r[k]=function(){var a=arguments;setTimeout(function(){try{ok&&ok(D[k].apply(null,a))}catch(e){ng&&ng(e)}},700)}});return r}
+window.google={script:{run:runner(null,null)}};})();
+</script><div class="wrap">
+<h1>予約を足す</h1><p class="sub">ポータル・電話・その他で来た予約を、ここから予約台帳に1行入れます。</p>
+<div class="test">試験用（C999）のページです。名前・電話・住所は「テスト 花子」などの見本だけを入れてください。このページからメールは送りません。</div>
+
+<div class="card"><h2>入口</h2>
+<div class="seg" id="entry"><label><input type="radio" name="entry" value="portal">ポータル（くらマ）</label><label><input type="radio" name="entry" value="phone" checked>電話</label><label><input type="radio" name="entry" value="other">その他</label></div>
+<div id="portalBox" style="display:none"><label>ポータルの予約URL<span class="req">必須</span></label><input type="url" id="portalUrl" placeholder="https://"></div>
+</div>
+
+<div class="card"><h2>お客様</h2>
+<label>お名前<span class="req">必須</span></label><input type="text" id="name" maxlength="40">
+<label>電話番号<span class="req">必須</span></label><input type="tel" id="phone" inputmode="tel" maxlength="20" placeholder="先頭の0から（ハイフンあり・なし どちらでも）">
+<div class="row2"><div><label>郵便番号<span class="req">必須</span></label><input type="text" id="zip" inputmode="numeric" maxlength="8" placeholder="0000000"></div><div></div></div>
+<label>住所<span class="req">必須</span></label><input type="text" id="address" maxlength="120">
+<label>メモ（お客様からの伝言）</label><textarea id="note" maxlength="1000"></textarea>
+</div>
+
+<div class="card"><h2>台数・機種</h2>
+<div class="row2"><div><label>台数<span class="req">必須</span></label><input type="number" id="units" min="1" max="30" value="1"></div>
+<div><label>うちお掃除機能付き</label><input type="number" id="auto" min="0" max="30" value="0"></div></div>
+<label>完全分解</label><div class="seg"><label><input type="radio" name="overhaul" value="yes">する</label><label><input type="radio" name="overhaul" value="no" checked>しない</label></div>
+<label>ペット</label><div class="seg"><label><input type="radio" name="pet" value="yes">いる</label><label><input type="radio" name="pet" value="no" checked>いない</label><input type="text" id="petKind" placeholder="種類（犬・猫など）" style="max-width:14em;display:none"></div>
+<label>水槽（60×45cm以上は相談）</label><div class="seg"><label><input type="radio" name="tank" value="yes">ある</label><label><input type="radio" name="tank" value="no" checked>ない</label></div>
+</div>
+
+<div class="card"><h2>第1〜第3希望の日と枠</h2>
+<p class="sub" id="gridNote">郵便番号と台数を入れると、空き（○×）がここに出ます。○を押すと、空いている希望の欄に入ります。</p>
+<div class="grid" id="grid"></div>
+<div id="hopes"></div>
+</div>
+
+<div class="box stop" id="boxStop"><h3>① 選んだ枠は埋まっています</h3><div id="stopText"></div><div class="near" id="near"></div></div>
+<div class="box warn" id="boxWarn"><h3>② 同じ電話番号の予約が、すでにあります</h3><div id="warnText"></div>
+<button class="btn2" id="goAnyway" type="button">このまま入れる</button><button class="btn2" id="goBack" type="button">やめて確かめる</button></div>
+<div class="box wait" id="boxWait"><h3>返事がまだ来ません</h3><div>もう一度押さないで、台帳を見てください。下のボタンで、この入力が台帳に入ったかを確かめられます。</div><button class="btn2" id="findBtn" type="button">入ったか確かめる</button><div id="findText"></div></div>
+<div class="box done" id="boxDone"><h3>③ 台帳に入れました</h3><div>受付番号：<span class="big" id="doneId"></span></div><div>状態：<b id="doneStatus"></b></div><button class="btn2" type="button" onclick="location.reload()">次の予約を入れる（画面を新しくする）</button></div>
+
+<button class="btn" id="send" type="button">台帳に入れる</button>
+<p class="msg" id="msg"></p>
+</div>
+<script>
+var SLOTS=[{"no":1,"label":"①8:00〜9:00"},{"no":2,"label":"②12:00〜14:00"},{"no":3,"label":"③15:00〜18:00"}];
+var OFF={no:4,label:"④16:00〜20:00（時間外）"};   // 12/19 さとぴー：12/6 に決めた4つの枠の④。空きの表には無いので受付で入れ、担当に聞いて決める
+var $=function(id){return document.getElementById(id)};
+ function memo(){var a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s="AK-";var r=new Uint32Array(8);crypto.getRandomValues(r);for(var i=0;i<8;i++)s+=a.charAt(r[i]%a.length);return s}
+var MEMO=memo();   // 画面を開いた時に1つだけ。送り直しても同じ番号（台帳は1行）
+var avail=null,sent=false,busy=false,samePhone=0;
+ function radio(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:""}
+ function slotLabel(n){if(n==OFF.no)return OFF.label;for(var i=0;i<SLOTS.length;i++)if(SLOTS[i].no==n)return SLOTS[i].label;return "枠"+n}
+document.querySelectorAll('input[name=entry]').forEach(function(e){e.onchange=function(){$("portalBox").style.display=radio("entry")==="portal"?"block":"none"}});
+document.querySelectorAll('input[name=pet]').forEach(function(e){e.onchange=function(){$("petKind").style.display=radio("pet")==="yes"?"inline-block":"none"}});
+// 希望の欄（3つ）
+var hopeHtml="";for(var h=0;h<3;h++){hopeHtml+='<div class="hope"><span>第'+(h+1)+'希望</span><input type="text" class="hd" placeholder="日付（例 2026-12-24）"><select class="hs"><option value="">枠</option>';for(var k=0;k<SLOTS.length;k++)hopeHtml+='<option value="'+SLOTS[k].no+'">'+SLOTS[k].label+'</option>';hopeHtml+='<option value="'+OFF.no+'">'+OFF.label+'</option></select><span class="mk" style="grid-column:2/4"></span></div>'}
+$("hopes").innerHTML=hopeHtml;
+ function hopes(){var out=[];document.querySelectorAll(".hope").forEach(function(r){var d=r.querySelector(".hd").value.trim().replace(/\//g,"-"),s=r.querySelector(".hs").value;out.push({date:d,slotNo:s?Number(s):0,el:r})});return out}
+ function status(d,s){if(s==OFF.no)return "④";if(!avail||!avail.slots||!avail.slots.length)return "";for(var i=0;i<avail.slots.length;i++){var x=avail.slots[i];if(x.date===d&&x.windowNo==s)return x.status}return "×"}
+ function mark(){hopes().forEach(function(h){var m=h.el.querySelector(".mk");if(!h.date||!h.slotNo){m.textContent="";m.className="mk";return}var st=status(h.date,h.slotNo);m.textContent=st==="○"?"○ 空いています":st==="×"?"× 埋まっています（この希望では入れられません）":st==="④"?"④は時間外の枠です（空きの表に無い）。受付で入り、担当に聞いて決めます":"";m.className="mk "+(st==="○"?"ok":st==="×"?"ng":"")});
+ document.querySelectorAll(".grid td").forEach(function(td){td.classList.remove("sel")});hopes().forEach(function(h){var td=document.querySelector('.grid td[data-k="'+h.date+'|'+h.slotNo+'"]');if(td)td.classList.add("sel")});
+ var f=hopes()[0];$("send").disabled=sent||busy||(f.date&&f.slotNo&&status(f.date,f.slotNo)==="×");if(f.date&&f.slotNo&&status(f.date,f.slotNo)==="×")showStop(f.date,f.slotNo,"送る前に止めました。");else if(!busy)$("boxStop").classList.remove("on")}
+document.querySelectorAll(".hd,.hs").forEach(function(e){e.oninput=e.onchange=mark});
+ function put(d,s){var hs=hopes();for(var i=0;i<hs.length;i++){if(hs[i].date===d&&hs[i].slotNo==s)return}for(i=0;i<hs.length;i++){if(!hs[i].date||!hs[i].slotNo||status(hs[i].date,hs[i].slotNo)==="×"){hs[i].el.querySelector(".hd").value=d;hs[i].el.querySelector(".hs").value=String(s);break}}mark()}
+ function drawGrid(){var g=$("grid");if(!avail||!avail.ok){g.innerHTML="";$("gridNote").textContent=(avail&&(avail.error||avail.message))||"空きを読めませんでした。少し待って郵便番号を入れ直してください。";return}
+ if(!avail.slots||!avail.slots.length){g.innerHTML="";$("gridNote").textContent=avail.note||"この地域の○×はまだ出せません。希望は下の欄に書いてください（○×の確かめなしで受付になります）。";return}
+ $("gridNote").textContent=(avail.areaLabel||"")+"　○＝空き／×＝埋まり・お休み（"+String(avail.updated||"").slice(11,16)+" 時点）";
+ var days={},order=[];avail.slots.forEach(function(x){if(!days[x.date]){days[x.date]={};order.push(x.date)}days[x.date][x.windowNo]=x.status});
+ var t="<table><tr><th>日付</th>";SLOTS.forEach(function(s){t+="<th>"+s.label+"</th>"});t+="</tr>";order.slice(0,45).forEach(function(d){t+="<tr><th>"+d.slice(5)+"</th>";SLOTS.forEach(function(s){var st=days[d][s.no]||"×";t+='<td class="'+(st==="○"?"o":"x")+'" data-k="'+d+"|"+s.no+'">'+st+"</td>"});t+="</tr>"});g.innerHTML=t+"</table>";
+ g.querySelectorAll("td.o").forEach(function(td){td.onclick=function(){var k=td.getAttribute("data-k").split("|");put(k[0],Number(k[1]))}});mark()}
+var lastQ="";function loadAvail(){var z=$("zip").value.replace(/[^0-9]/g,""),u=Number($("units").value)||1,a=Number($("auto").value)||0;if(z.length!==7)return;var q=z+"|"+u+"|"+a;if(q===lastQ)return;lastQ=q;$("gridNote").textContent="空きを読んでいます…";
+ google.script.run.withSuccessHandler(function(r){avail=r;drawGrid()}).withFailureHandler(function(){avail=null;lastQ="";drawGrid()}).deskAddAvail(z,u,a)}
+["zip","units","auto"].forEach(function(id){$(id).addEventListener("change",loadAvail);$(id).addEventListener("blur",loadAvail)});
+ function showStop(d,s,why,near){$("stopText").innerHTML=why+"<br>"+d+" "+slotLabel(s)+" は埋まっています。空いている近い枠を押すと、第1希望に入ります。";var n=near;if(!n&&avail&&avail.slots){n=nearOpen(d,s)}var h="";(n||[]).forEach(function(x){h+='<button class="btn2" type="button" data-d="'+x.date+'" data-s="'+x.windowNo+'">'+x.date+" "+slotLabel(x.windowNo)+"</button>"});$("near").innerHTML=h||"近い空きが見つかりません。日を変えてください。";
+ $("near").querySelectorAll("button").forEach(function(b){b.onclick=function(){var f=hopes()[0].el;f.querySelector(".hd").value=b.getAttribute("data-d");f.querySelector(".hs").value=b.getAttribute("data-s");$("boxStop").classList.remove("on");mark()}});$("boxStop").classList.add("on")}
+ function nearOpen(d,s){var day=function(x){return Date.UTC(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10))/864e5},b=day(d);return avail.slots.filter(function(x){return x.status==="○"&&!(x.date===d&&x.windowNo==s)}).map(function(x){return{x:x,d:Math.abs(day(x.date)-b),w:Math.abs(x.windowNo-s),a:day(x.date)<b?0:1}}).sort(function(p,q){return p.d-q.d||p.w-q.w||p.a-q.a||p.x.windowNo-q.x.windowNo}).slice(0,3).map(function(o){return o.x})}
+ function form(){var hs=hopes().filter(function(h){return h.date&&h.slotNo});var covered=avail&&avail.slots&&avail.slots.length;var note=$("note").value;
+ if(!covered&&hs.length){var nf=hs.filter(function(h){return h.slotNo!=OFF.no});if(nf.length)note=(note?note+"\n":"")+"希望（○×の確かめなし）："+nf.map(function(h){return h.date+" "+slotLabel(h.slotNo)}).join("／");hs=hs.filter(function(h){return h.slotNo==OFF.no})}
+ return{memoId:MEMO,entry:radio("entry"),portalUrl:$("portalUrl").value.trim(),name:$("name").value.trim(),phone:$("phone").value.trim(),zip:$("zip").value.replace(/[^0-9]/g,""),address:$("address").value.trim(),note:note,
+ units:Number($("units").value)||0,auto:Number($("auto").value)||0,overhaul:radio("overhaul"),pet:radio("pet"),petKind:$("petKind").value.trim(),tank:radio("tank"),hopes:hs.map(function(h){return{date:h.date,slotNo:h.slotNo}}),samePhone:samePhone}}
+ function check(f){if(f.entry==="portal"&&!/^https?:\/\/\S{4,}$/.test(f.portalUrl))return "ポータルの予約URLを入れてください";if(!f.name)return "お名前を入れてください";if(!/^0[0-9]{9,10}$/.test(f.phone.replace(/[^0-9]/g,"")))return "電話番号をご確認ください（先頭の0から）";if(f.zip.length!==7)return "郵便番号（7けた）を入れてください";if(!f.address)return "住所を入れてください";if(f.units<1)return "台数を入れてください";if(f.auto>f.units)return "お掃除機能付きの台数が、台数より多くなっています";return ""}
+ function lock(on){busy=on;$("send").disabled=on||sent;$("send").textContent=on?"送っています…":sent?"送信済み":"台帳に入れる"}
+var timer=0;
+ function submit(){var f=form(),e=check(f);$("msg").textContent=e;if(e)return;lock(true);$("boxWait").classList.remove("on");
+ timer=setTimeout(function(){$("boxWait").classList.add("on")},40000);
+ google.script.run.withSuccessHandler(function(r){clearTimeout(timer);$("boxWait").classList.remove("on");done(r)}).withFailureHandler(function(err){clearTimeout(timer);lock(false);$("boxWait").classList.add("on");$("msg").textContent="返事でエラーが出ました："+(err&&err.message||"")}).deskAddSubmit(f)}
+ function done(r){if(r&&r.ok){sent=true;lock(false);$("doneId").textContent=r.jobId;$("doneStatus").textContent=r.status||(r.duplicate?"（前に入れた分）":"");$("boxDone").classList.add("on");$("boxStop").classList.remove("on");$("boxWarn").classList.remove("on");$("msg").textContent=r.duplicate?"同じ入力はもう台帳に入っていました（2行にはしていません）。":"";return}
+ lock(false);if(r&&r.error==="taken"){var f=hopes()[0];lastQ="";loadAvail();showStop(f.date,f.slotNo,"たった今、ほかの予約が入りました。",r.near);$("send").disabled=true;return}
+ $("msg").textContent=(r&&r.message)||"入れられませんでした。もう一度お試しください。"}
+$("send").onclick=function(){if(sent||busy)return;var f=form(),e=check(f);$("msg").textContent=e;if(e)return;var fh=f.hopes[0];if(fh&&status(fh.date,fh.slotNo)==="×"){showStop(fh.date,fh.slotNo,"送る前に止めました。");return}
+ lock(true);google.script.run.withSuccessHandler(function(r){lock(false);samePhone=r&&r.count||0;if(samePhone>=2){$("warnText").innerHTML="この電話番号の予約が "+samePhone+" 件あります（"+(r.jobIds||[]).join("、")+"）。<br>入れると3件目になり、台帳で青い色がつきます。";$("boxWarn").classList.add("on");return}submit()}).withFailureHandler(function(){lock(false);submit()}).deskAddPhoneCheck(f.phone)};
+$("goAnyway").onclick=function(){$("boxWarn").classList.remove("on");submit()};
+$("goBack").onclick=function(){$("boxWarn").classList.remove("on");$("msg").textContent="入れていません。台帳で同じ電話番号の予約を確かめてください。"};
+$("findBtn").onclick=function(){$("findText").textContent="確かめています…";google.script.run.withSuccessHandler(function(r){if(r&&r.found){$("findText").textContent="入っていました。";done({ok:true,jobId:r.jobId,status:r.status,duplicate:true})}else{$("findText").textContent="まだ入っていません。もう一度「台帳に入れる」を押しても2行にはなりません（同じ送信番号）。";$("boxWait").classList.remove("on")}}).withFailureHandler(function(){$("findText").textContent="確かめられませんでした。少し待ってもう一度押してください。"}).deskAddFind(MEMO)};
+</script></body></html>
