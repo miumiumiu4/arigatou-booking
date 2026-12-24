@@ -134,7 +134,7 @@
   ],
   "C06": [
    "Est-ce moins cher d'en réserver plus ? Bonne question.",
-   "Pour les appareils muraux, à partir du deuxième, le prix est le même que pour le premier. Nous ne faisons pas de remise en temps normal. Pour les cassettes au plafond, c'est 1000 yens de moins par appareil à partir du deuxième. Tous les prix sont des totaux TTC.",
+   "Les appareils muraux ont une remise selon le nombre : 8900 yens pour 1 appareil, 16 800 yens pour 2, et 8000 yens par appareil à partir de 3 (+6000 yens par appareil avec nettoyage automatique). Pour les cassettes au plafond, c'est 1000 yens de moins par appareil à partir du deuxième. Tous les prix sont des totaux TTC.",
    "Entre nous, nous faisons parfois des campagnes réservées aux lecteurs de notre newsletter. Réserver à ce moment-là, c'est une vraie affaire !"
   ],
   "C07": [

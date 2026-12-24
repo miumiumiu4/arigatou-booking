@@ -134,7 +134,7 @@
   ],
   "C06": [
    "¿Sale más barato pedir más? Buena pregunta.",
-   "En los aparatos de pared, a partir del segundo cuestan lo mismo que el primero. Normalmente no hacemos descuento. En los de cassette de techo, son 1000 yenes menos por aparato a partir del segundo. Todos los precios son totales con impuestos incluidos.",
+   "Los aparatos de pared tienen descuento por cantidad: 1 aparato 8900 yenes, 2 aparatos 16 800 yenes y, desde 3, 8000 yenes por aparato (los de autolimpieza, +6000 yenes cada uno). En los de cassette de techo, son 1000 yenes menos por aparato a partir del segundo. Todos los precios son totales con impuestos incluidos.",
    "Entre nosotros, a veces hacemos campañas solo para los lectores de nuestra newsletter. ¡Reservar entonces sale muy a cuenta!"
   ],
   "C07": [

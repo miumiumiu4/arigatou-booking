@@ -134,7 +134,7 @@
   ],
   "C06": [
    "Is it cheaper to book more? Fair question.",
-   "For wall-mounted units, the second and later units cost the same as the first. We don't usually discount. For ceiling cassette units, it's 1,000 yen off each from the second unit. All prices are totals including tax.",
+   "Wall-mounted units have a multi-unit discount: 8,900 yen for 1 unit, 16,800 yen for 2, and 8,000 yen per unit for 3 or more (units with auto-cleaning are +6,000 yen each). For ceiling cassette units, it's 1,000 yen off each from the second unit. All prices are totals including tax.",
    "Between you and me, we sometimes run campaigns just for our newsletter readers. Booking then is a real bargain!"
   ],
   "C07": [

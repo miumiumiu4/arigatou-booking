@@ -134,7 +134,7 @@
   ],
   "C06": [
    "Wird es günstiger, wenn man mehr bucht? Berechtigte Frage.",
-   "Bei Wandgeräten kostet ab dem zweiten jedes Gerät genauso viel wie das erste. Normalerweise geben wir keinen Rabatt. Bei Deckenkassettengeräten gibt es ab dem zweiten 1000 Yen Nachlass pro Gerät. Alle Preise sind Gesamtpreise inkl. Steuer.",
+   "Für Wandgeräte gibt es einen Mengenrabatt: 1 Gerät 8900 Yen, 2 Geräte 16800 Yen, ab 3 Geräten 8000 Yen pro Gerät (Geräte mit Selbstreinigung +6000 Yen pro Gerät). Bei Deckenkassettengeräten gibt es ab dem zweiten 1000 Yen Nachlass pro Gerät. Alle Preise sind Gesamtpreise inkl. Steuer.",
    "Unter uns: Manchmal machen wir Aktionen nur für Leser unseres Newsletters. Dann zu buchen ist ein echtes Schnäppchen!"
   ],
   "C07": [
