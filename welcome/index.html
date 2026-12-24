@@ -266,7 +266,7 @@
       <p class="note" style="margin:0 0 12px">台数とオプションを選ぶと概算が出ます。送信後すぐに確認メールが届き、作業日は担当者よりご連絡のうえ確定します。</p>
       <form id="form" novalidate>
         <h3>1. 台数とオプションを選ぶ</h3>
-        <div class="row-item"><div class="t"><b>エアコン台数（壁掛け）</b><span>8,900円/台</span></div>
+        <div class="row-item"><div class="t"><b>エアコン台数（壁掛け）</b><span>1台8,900円／2台16,800円／3台以上は1台8,000円</span></div>
           <div class="ctr"><button type="button" data-k="units" data-d="-1" aria-label="エアコン台数（壁掛け）を減らす">−</button><output id="o_units">1</output><button type="button" data-k="units" data-d="1" aria-label="エアコン台数（壁掛け）を増やす">＋</button></div></div>
         <div class="row-item"><div class="t"><b>うち、お掃除機能付き</b><span>＋6,000円/台</span></div>
           <div class="ctr"><button type="button" data-k="auto" data-d="-1" aria-label="うち、お掃除機能付きを減らす">−</button><output id="o_auto">0</output><button type="button" data-k="auto" data-d="1" aria-label="うち、お掃除機能付きを増やす">＋</button></div></div>
@@ -558,8 +558,12 @@
   var ZERO = { units: 1, auto: 0, set3: 0, coat: 0, outdoor: 0, drain: 0, tenkase: 0, omatome: 0 };
   var st = Object.assign({}, ZERO);
   var yen = function (n) { return n.toLocaleString('ja-JP'); };
+  // ホームページ（料金表）と同じ台数割引（12/25 さとぴー「割引を残す」）
+  // 壁掛け1台 8,900円／2台 16,800円（1台8,400円）／3台以上 1台8,000円。お掃除機能付きも1台に数え、加算は別。天カセは別の割引
+  function unitPrice(n) { return n >= 3 ? 8000 : n === 2 ? 8400 : NORMAL.unit; }
+  function unitsAmount() { return st.units * unitPrice(st.units); }
   function total() {
-    var t = st.units * NORMAL.unit;
+    var t = unitsAmount();
     Object.keys(NORMAL).forEach(function (k) { if (k !== 'unit') t += (st[k] || 0) * NORMAL[k]; });
     t -= tenkaseDiscount();
     return t + extrasTotal();
@@ -717,7 +721,8 @@
     if (ref) { data.ref = ref; data.ref_code = ref; note = '【紹介コード】' + ref + '\n' + note; }
     note = fromLine() + '\n' + note;
     note = '【希望日】第1 ' + data.date1 + ' ／ 第2 ' + data.date2 + ' ／ 第3 ' + data.date3 + '\n' + note;
-    var lines = [{ name: 'エアコンクリーニング ' + st.units + '台', amount: st.units * NORMAL.unit, items: [{ name: 'エアコンクリーニング', qty: st.units, unit: NORMAL.unit }] }];
+    var up = unitPrice(st.units), disc = up < NORMAL.unit ? '（台数割引 1台' + yen(up) + '円）' : '';
+    var lines = [{ name: 'エアコンクリーニング ' + st.units + '台' + disc, amount: unitsAmount(), items: [{ name: 'エアコンクリーニング' + disc, qty: st.units, unit: up }] }];
     var NAMES = { auto: 'お掃除機能付き加算', set3: '3点セット（防カビ抗菌コート・室外機・ドレンホース）', coat: '防カビ・抗菌コート', outdoor: '室外機クリーニング', drain: 'ドレンホース洗浄', tenkase: '天井埋め込み（天カセ）', omatome: 'おまとめセット（室外機＋防カビ・抗菌コート）' };
     if (!st.units) lines = [];
     Object.keys(NAMES).forEach(function (k) { if (st[k]) lines.push({ name: NAMES[k] + ' ' + st[k] + '台', amount: st[k] * NORMAL[k], items: [{ name: NAMES[k], qty: st[k], unit: NORMAL[k] }] }); });

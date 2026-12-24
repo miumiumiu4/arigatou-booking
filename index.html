@@ -198,7 +198,7 @@ if (CAMPAIGN) {
   $("#p_auto").innerHTML = '<s>＋6,000円</s> → ＋5,000円/台';
   $("#p_set3").innerHTML = '防カビ抗菌コート＋室外機＋ドレンホース｜<s>9,500円</s> → 7,000円/台';
 } else {
-  $("#p_units").textContent = "8,900円/台";
+  $("#p_units").textContent = "1台8,900円／2台16,800円／3台以上は1台8,000円";
   $("#p_auto").textContent = "＋6,000円/台";
   $("#campbar").style.display = "none";
   $("#p_set3").textContent = "防カビ抗菌コート＋室外機＋ドレンホース｜7,000円/台（別々なら9,500円）";
@@ -264,10 +264,13 @@ function calc(){
   const lines = [];
   const u = st.units;
   if (u) {
-    const amount = CAMPAIGN ? CAMP.first + (u-1)*CAMP.add : u*NORMAL.unit;
+    // 通常価格はホームページ（料金表）と同じ台数割引：1台8,900円／2台16,800円／3台以上1台8,000円（12/25 さとぴー）
+    const up = u >= 3 ? 8000 : u === 2 ? 8400 : NORMAL.unit;
+    const disc = up < NORMAL.unit ? "（台数割引 1台"+yen(up)+"円）" : "";
+    const amount = CAMPAIGN ? CAMP.first + (u-1)*CAMP.add : u*up;
     const items = CAMPAIGN
       ? [{name:"エアコンクリーニング（期間限定 1台目）",qty:1,unit:CAMP.first}].concat(u>1?[{name:"エアコンクリーニング（2台目以降）",qty:u-1,unit:CAMP.add}]:[])
-      : [{name:NAMES.units, qty:u, unit:NORMAL.unit}];
+      : [{name:NAMES.units+disc, qty:u, unit:up}];
     lines.push({ name:NAMES.units+" "+u+"台", amount, normal:u*NORMAL.unit, items });
   }
   ["auto","set3","coat","outdoor","drain"].forEach(k => {
