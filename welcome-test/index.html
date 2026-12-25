@@ -181,6 +181,7 @@
   .bk .est { background: #fdeee2; border-radius: 12px; padding: 12px 16px; margin: 14px 0 4px; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; }
   .bk .est .v { font-size: 26px; font-weight: 900; color: #e8590c; }
   .bk .est .v small { font-size: 12px; font-weight: 600; color: var(--text); }
+  .bk .est .disc { flex: 1 0 100%; font-size: 13px; font-weight: 700; color: #c92a2a; text-align: right; }
   .bk label small { font-weight: 400; color: var(--muted); }
   .bk .req { background: #e03131; color: #fff; border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 700; }
   .bk textarea { width: 100%; min-height: 90px; font-size: 16px; padding: 10px 12px; border: 1px solid #c5ccd4; border-radius: 10px; font-family: inherit; }
@@ -295,7 +296,7 @@
           <div class="ctr"><button type="button" data-k="drain" data-d="-1" aria-label="ドレンホース洗浄を減らす">−</button><output id="o_drain">0</output><button type="button" data-k="drain" data-d="1" aria-label="ドレンホース洗浄を増やす">＋</button></div></div>
         <div class="row-item" style="border-bottom:0"><div class="t"><b>おまとめセット</b><span>室外機＋防カビ・抗菌コート｜5,000円/台</span></div>
           <div class="ctr"><button type="button" data-k="omatome" data-d="-1" aria-label="おまとめセットを減らす">−</button><output id="o_omatome">0</output><button type="button" data-k="omatome" data-d="1" aria-label="おまとめセットを増やす">＋</button></div></div>
-        <div class="est"><b>概算金額</b><div class="v">¥<span id="e_total">8,900</span><small> 円（税込・駐車場代別）</small></div></div>
+        <div class="est"><b>概算金額</b><div class="v">¥<span id="e_total">8,900</span><small> 円（税込・駐車場代別）</small></div><div class="disc" id="e_disc" hidden></div></div>
 
         <h3 style="margin-top:20px">2. ご予約情報を入力する</h3>
         <div class="g2">
@@ -600,6 +601,14 @@
   }
   // 天カセは2台目から1台につき1,000円引き（11/9 オーナー）
   function tenkaseDiscount() { return Math.max(0, st.tenkase - 1) * 1000; }
+  // 画面に割引の中身を出す（送信後の確認メールの「台数割引 1台○円」と同じ計算。12/25 さとぴー「2台にしても割引が反映されていない」）
+  function discountInfo() {
+    var parts = [], amt = 0, up = unitPrice(st.units);
+    if (st.units && up < NORMAL.unit) { var d = (NORMAL.unit - up) * st.units; amt += d; parts.push('台数割引 −' + yen(d) + '円（1台' + yen(up) + '円×' + st.units + '台）'); }
+    var td = tenkaseDiscount();
+    if (td) { amt += td; parts.push('天カセ2台目から −' + yen(td) + '円'); }
+    return { amt: amt, text: parts.join('／') };
+  }
   function extrasTotal() {
     var t = 0;
     document.querySelectorAll('input[name=extra]:checked').forEach(function (c) { t += +c.dataset.price || 0; });
@@ -615,6 +624,9 @@
     Object.keys(st).forEach(function (k) { $('o_' + k).textContent = st[k]; });
     $('e_total').textContent = yen(total());
     $('hdrTotal').textContent = yen(total());
+    var di = discountInfo();
+    $('e_disc').textContent = di.text; $('e_disc').hidden = !di.amt;
+    $('hdrEst').querySelector('.tax').textContent = di.amt ? '税込・割引込' : '税込';
     document.querySelectorAll('.bk .ctr button').forEach(function (b) {
       var k = b.dataset.k, d = +b.dataset.d;
       if (d < 0) b.disabled = st[k] <= 0;
