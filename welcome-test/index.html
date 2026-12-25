@@ -197,6 +197,15 @@
   @media (max-width: 520px) { .bk .g2, .bk .chks { grid-template-columns: 1fr; } }
   .bk .note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
   .bk .ng { background: #fbe9e2; color: #b4532a; border-radius: 10px; padding: 10px 12px; margin-top: 12px; }
+  /* ペットの種類と数（12/25 さとぴー：爬虫類がダメなスタッフもいるため） */
+  .bk .pets { border: 1px solid var(--line); border-radius: 10px; padding: 2px 12px; }
+  .bk .petrow { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); flex-wrap: wrap; }
+  .bk .petrow:last-child { border-bottom: 0; }
+  .bk .petrow label { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; font-size: 14px; flex: 1 1 auto; }
+  .bk .petrow label input { width: 18px; height: 18px; padding: 0; accent-color: #e8590c; flex: 0 0 auto; }
+  .bk .petrow select { width: auto; min-width: 96px; font-size: 16px; padding: 6px 10px; flex: 0 0 auto; }
+  .bk .petrow select:disabled { opacity: .35; }
+  .bk .petrow .other { flex: 1 0 100%; font-size: 16px; padding: 8px 10px; }
   .bk .refnote { background: #fdeee2; border-radius: 10px; padding: 8px 12px; font-size: 14px; margin-top: 8px; }
   /* 送信後の案内係チャット（thanks.js） */
   #thanksPanel { margin-top: 16px; }
@@ -353,7 +362,7 @@
         <select id="f_parking" name="parking"><option>敷地内に駐車可</option><option>近隣コインパーキング利用</option><option>相談したい</option></select>
         <label>ペットの有無 <small>必須</small></label>
         <div class="radios" id="pet"><label><input type="radio" name="pet" value="なし">なし</label><label><input type="radio" name="pet" value="あり">あり</label></div>
-        <div id="petCountRow" hidden><label for="f_petCount">ペットの数</label><input type="number" id="f_petCount" name="pet_count" min="1" max="20" inputmode="numeric"></div>
+        <div id="petCountRow" hidden><label>ペットの種類と数 <small>必須・あてはまるものを全部</small></label><div class="pets" id="pets"><div class="petrow"><label><input type="checkbox" name="pet_kind" value="犬" data-k="dog">犬</label><select name="pet_n_dog" aria-label="犬の数" disabled><option value="1">1匹</option><option value="2">2匹</option><option value="3">3匹</option><option value="4">4匹</option><option value="5">5匹</option><option value="6">6匹</option><option value="7">7匹</option><option value="8">8匹</option><option value="9">9匹</option><option value="10">10匹</option><option value="11">11匹以上</option></select></div><div class="petrow"><label><input type="checkbox" name="pet_kind" value="猫" data-k="cat">猫</label><select name="pet_n_cat" aria-label="猫の数" disabled><option value="1">1匹</option><option value="2">2匹</option><option value="3">3匹</option><option value="4">4匹</option><option value="5">5匹</option><option value="6">6匹</option><option value="7">7匹</option><option value="8">8匹</option><option value="9">9匹</option><option value="10">10匹</option><option value="11">11匹以上</option></select></div><div class="petrow"><label><input type="checkbox" name="pet_kind" value="鳥" data-k="bird">鳥</label><select name="pet_n_bird" aria-label="鳥の数" disabled><option value="1">1匹</option><option value="2">2匹</option><option value="3">3匹</option><option value="4">4匹</option><option value="5">5匹</option><option value="6">6匹</option><option value="7">7匹</option><option value="8">8匹</option><option value="9">9匹</option><option value="10">10匹</option><option value="11">11匹以上</option></select></div><div class="petrow"><label><input type="checkbox" name="pet_kind" value="爬虫類（ヘビ・トカゲなど）" data-k="reptile">爬虫類（ヘビ・トカゲなど）</label><select name="pet_n_reptile" aria-label="爬虫類の数" disabled><option value="1">1匹</option><option value="2">2匹</option><option value="3">3匹</option><option value="4">4匹</option><option value="5">5匹</option><option value="6">6匹</option><option value="7">7匹</option><option value="8">8匹</option><option value="9">9匹</option><option value="10">10匹</option><option value="11">11匹以上</option></select></div><div class="petrow"><label><input type="checkbox" name="pet_kind" value="小動物（うさぎ・ハムスターなど）" data-k="small">小動物（うさぎ・ハムスターなど）</label><select name="pet_n_small" aria-label="小動物の数" disabled><option value="1">1匹</option><option value="2">2匹</option><option value="3">3匹</option><option value="4">4匹</option><option value="5">5匹</option><option value="6">6匹</option><option value="7">7匹</option><option value="8">8匹</option><option value="9">9匹</option><option value="10">10匹</option><option value="11">11匹以上</option></select></div><div class="petrow"><label><input type="checkbox" name="pet_kind" value="魚" data-k="fish">魚</label><select name="pet_n_fish" aria-label="魚の数" disabled><option value="1">1匹</option><option value="2">2匹</option><option value="3">3匹</option><option value="4">4匹</option><option value="5">5匹</option><option value="6">6匹</option><option value="7">7匹</option><option value="8">8匹</option><option value="9">9匹</option><option value="10">10匹</option><option value="11">11匹以上</option></select></div><div class="petrow"><label><input type="checkbox" name="pet_kind" value="その他" data-k="other">その他</label><select name="pet_n_other" aria-label="その他の数" disabled><option value="1">1匹</option><option value="2">2匹</option><option value="3">3匹</option><option value="4">4匹</option><option value="5">5匹</option><option value="6">6匹</option><option value="7">7匹</option><option value="8">8匹</option><option value="9">9匹</option><option value="10">10匹</option><option value="11">11匹以上</option></select><input type="text" class="other" name="pet_other" maxlength="30" autocomplete="off" placeholder="種類をご記入ください（例：フェレット）" aria-label="その他のペットの種類" disabled hidden></div></div><p class="note">動物が苦手なスタッフもいるため、担当を決める参考にします。</p></div>
         <label for="f_model">メーカー名と型式番号 <small>任意・わかる範囲で</small></label>
         <input type="text" id="f_model" name="model" autocomplete="off" placeholder="例：ダイキン AN22XXX">
         <label>その他のお掃除 <small>任意</small></label>
@@ -645,7 +654,7 @@
     $('form').reset();
     st = Object.assign({}, ZERO);
     $('formMsg').hidden = true;
-    $('petCountRow').hidden = true; $('nominateRow').hidden = true;
+    $('petCountRow').hidden = true; $('nominateRow').hidden = true; syncPets();
     var sb = $('form').querySelector('button[type=submit]'); sb.disabled = false; sb.textContent = 'この内容で予約する';
     applyRef();
     renderEst();
@@ -658,6 +667,28 @@
     renderEst();
   }
   document.querySelectorAll('input[name=pet]').forEach(function (r) { r.addEventListener('change', function () { $('petCountRow').hidden = !(r.checked && r.value === 'あり'); }); });
+  // ペットの種類：チェックした種類だけ数を選べる。「その他」は種類を書く欄も出す
+  function syncPets() {
+    document.querySelectorAll('input[name=pet_kind]').forEach(function (c) {
+      var row = c.closest('.petrow'), sel = row.querySelector('select'), oth = row.querySelector('.other');
+      sel.disabled = !c.checked;
+      if (oth) { oth.disabled = !c.checked; oth.hidden = !c.checked; }
+    });
+  }
+  document.querySelectorAll('input[name=pet_kind]').forEach(function (c) { c.addEventListener('change', syncPets); });
+  // 「犬1匹・爬虫類（ヘビ・トカゲなど）2匹」の形と合計の数（ペットありの時だけ）
+  function petSummary() {
+    var parts = [], n = 0;
+    var pr = document.querySelector('input[name=pet]:checked');
+    if (!pr || pr.value !== 'あり') return { text: '', count: 0 };
+    document.querySelectorAll('input[name=pet_kind]:checked').forEach(function (c) {
+      var row = c.closest('.petrow'), k = +row.querySelector('select').value || 1, oth = row.querySelector('.other');
+      var name = c.value;
+      if (oth) name = 'その他（' + (oth.value || '').trim().replace(/\s+/g, ' ').slice(0, 30) + '）';
+      parts.push(name + (k > 10 ? '11匹以上' : k + '匹')); n += k;
+    });
+    return { text: parts.join('・'), count: n };
+  }
   $('f_nominate').addEventListener('change', function () { $('nominateRow').hidden = !$('f_nominate').checked; renderEst(); });
   // 作業希望日は明後日以降（日本時間）
   (function () {
@@ -718,6 +749,11 @@
     if (!document.querySelector('input[name=housing]:checked')) return { el: $('housing'), text: 'お住まいのタイプを選んでください。' };
     if (st.units + st.tenkase < 1) return { el: $('o_units'), text: 'エアコンの台数を選んでください。' };
     if (!document.querySelector('input[name=pet]:checked')) return { el: $('pet'), text: 'ペットの有無を選んでください。' };
+    if (document.querySelector('input[name=pet]:checked').value === 'あり') {
+      if (!document.querySelector('input[name=pet_kind]:checked')) return { el: $('pets'), text: 'ペットの種類を選んでください。' };
+      var po = document.querySelector('input[name=pet_other]');
+      if (!po.disabled && !po.value.trim()) return { el: po, text: 'その他のペットの種類をご記入ください。' };
+    }
     return null;
   }
 
@@ -733,13 +769,17 @@
     var btn = $('form').querySelector('button[type=submit]');
     var fd = new FormData($('form'));
     var data = {};
-    fd.forEach(function (v, k) { if (k !== 'consult' && k !== 'extra') data[k] = v; });
+    fd.forEach(function (v, k) { if (k !== 'consult' && k !== 'extra' && k.indexOf('pet_') !== 0) data[k] = v; });
+    var pets = petSummary();
+    if (data.pet === 'あり') data.pet_count = String(pets.count);
+    // 種類は備考の【ペット】1行だけで送る（予約サイトの GAS は凍結中で列を足せない）。この画面のチャット用には見えない形で残す
+    Object.defineProperty(data, 'pet_kinds', { value: pets.text, enumerable: false });
     var consults = fd.getAll('consult').map(function (v) { return { bath: 'お風呂・浴室クリーニング', kitchen: 'キッチン・水回りクリーニング', washer: '洗濯機クリーニング', other: 'その他のお掃除' }[v] || v; });
     var extras = fd.getAll('extra');
     var note = data.note || '';
     var add = [];
     add.push('【ふりがな】' + (data.kana || ''));
-    add.push('【ペット】' + (data.pet || '') + (data.pet === 'あり' && data.pet_count ? ' ' + data.pet_count + '匹' : ''));
+    add.push('【ペット】' + (data.pet || '') + (data.pet === 'あり' && pets.text ? '（' + pets.text + '）' : ''));
     if (data.model) add.push('【メーカー・型番】' + data.model);
     if (st.tenkase) add.push('【天カセ】' + st.tenkase + '台（対応地域の確認が要ります）');
     if (extras.length) add.push('【その他のお掃除】' + extras.join('、'));
@@ -858,7 +898,7 @@
       '概算：' + yen(total()) + '円（税込・駐車場代別）',
       data.payment && 'お支払い：' + (PAYL[data.payment] || data.payment),
       data.parking && '駐車場：' + data.parking,
-      data.pet && 'ペット：' + data.pet + (data.pet === 'あり' && data.pet_count ? ' ' + data.pet_count + '匹' : ''),
+      data.pet && 'ペット：' + data.pet + (data.pet === 'あり' && data.pet_kinds ? '（' + data.pet_kinds + '）' : ''),
       data.model && 'メーカー・型番：' + data.model,
       data.receipt_name && '領収書の宛名：' + data.receipt_name,
       data.name && 'お名前：' + data.name + ' 様' + (data.phone ? '（電話 ' + data.phone + '）' : '')
