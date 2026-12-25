@@ -139,7 +139,7 @@
   ],
   "C07": [
    "Je brûlais d'envie de vous présenter ce pack.",
-   "Le pack 3 services comprend un revêtement anti-moisissure, le nettoyage de l'unité extérieure et le nettoyage du tuyau d'évacuation, pour 7500 yens par appareil (9500 yens s'ils sont commandés séparément). Le pack combiné, c'est unité extérieure plus revêtement anti-moisissure, pour 5000 yens par appareil.",
+   "Le pack 3 services comprend un revêtement anti-moisissure, le nettoyage de l'unité extérieure et le nettoyage du tuyau d'évacuation, pour 7000 yens par appareil (9500 yens s'ils sont commandés séparément).",
    "Si vous hésitez, regardons les options ensemble."
   ],
   "C08": [
@@ -320,7 +320,7 @@
   "E03_base": "À titre indicatif, un nettoyage de climatiseur tous les 2 ans suffit. Mais dans les foyers avec des animaux, les poils et les odeurs s'accumulent plus vite, donc une fois par an, c'est l'idéal. Les meilleures périodes sont le début du printemps et le début de l'automne.",
   "F04_note": "Les appareils cassette au plafond coûtent 23300 yens pour le premier et 22300 yens chacun à partir du deuxième. Certaines zones ne sont pas desservies, notre équipe vous contactera.",
   "F05_note": "Demander un technicien en particulier coûte +3000 yens.",
-  "C07_note": "Le pack 3 services comprend un revêtement anti-moisissure, le nettoyage de l'unité extérieure et le nettoyage du tuyau d'évacuation, pour 7500 yens par appareil (9500 yens s'ils sont commandés séparément).",
+  "C07_note": "Le pack 3 services comprend un revêtement anti-moisissure, le nettoyage de l'unité extérieure et le nettoyage du tuyau d'évacuation, pour 7000 yens par appareil (9500 yens s'ils sont commandés séparément).",
   "B06_note": "Le prix dépend de la présence ou non de l'auto-nettoyage, alors indiquez-nous ce que vous savez.",
   "C05_note": "Notre équipe vous expliquera comment le reçu sera établi.",
   "info_receipt": "Nom sur le reçu",

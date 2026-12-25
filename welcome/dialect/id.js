@@ -139,7 +139,7 @@
   ],
   "C07": [
    "Aku sudah tidak sabar ingin menjelaskan paket ini.",
-   "Paket 3 layanan terdiri dari lapisan anti-jamur dan antibakteri, pembersihan unit outdoor, dan pencucian selang drainase, seharga 7,500 yen per unit (9,500 yen jika dipesan terpisah). Paket hemat berisi unit outdoor + lapisan anti-jamur dan antibakteri, seharga 5,000 yen per unit.",
+   "Paket 3 layanan terdiri dari lapisan anti-jamur dan antibakteri, pembersihan unit outdoor, dan pencucian selang drainase, seharga 7,000 yen per unit (9,500 yen jika dipesan terpisah).",
    "Kalau bingung, kita lihat kombinasinya bersama, ya."
   ],
   "C08": [
@@ -320,7 +320,7 @@
   "E03_base": "Sebagai patokan, membersihkan AC 2 tahun sekali sudah cukup. Tapi rumah dengan hewan peliharaan lebih cepat menumpuk bulu dan bau, jadi setahun 1 kali adalah yang terbaik. Waktu terbaik adalah awal musim semi dan awal musim gugur.",
   "F04_note": "AC kaset plafon 23,300 yen untuk unit pertama dan 22,300 yen per unit mulai unit kedua. Ada wilayah yang tidak bisa dilayani, jadi staf kami akan menghubungimu.",
   "F05_note": "Meminta staf tertentu dikenakan biaya +3,000 yen.",
-  "C07_note": "Paket 3 layanan terdiri dari lapisan anti-jamur dan antibakteri, pembersihan unit outdoor, dan pencucian selang drainase, seharga 7,500 yen per unit (9,500 yen jika dipesan terpisah).",
+  "C07_note": "Paket 3 layanan terdiri dari lapisan anti-jamur dan antibakteri, pembersihan unit outdoor, dan pencucian selang drainase, seharga 7,000 yen per unit (9,500 yen jika dipesan terpisah).",
   "B06_note": "Harga berbeda tergantung ada atau tidaknya fitur pembersihan otomatis, jadi beri tahu sejauh yang kamu tahu, ya.",
   "C05_note": "Staf kami akan menjelaskan cara penerbitan kuitansi.",
   "info_receipt": "Nama di kuitansi",

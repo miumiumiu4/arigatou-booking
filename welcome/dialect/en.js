@@ -139,7 +139,7 @@
   ],
   "C07": [
    "I've been itching to explain this set.",
-   "The 3-item set is an anti-mould coating, outdoor unit cleaning and drain hose cleaning, for 7,500 yen per unit (9,500 yen if ordered separately). The combo set is outdoor unit plus anti-mould coating, for 5,000 yen per unit.",
+   "The 3-item set is an anti-mould coating, outdoor unit cleaning and drain hose cleaning, for 7,000 yen per unit (9,500 yen if ordered separately).",
    "If you can't decide, let's look at the options together."
   ],
   "C08": [
@@ -320,7 +320,7 @@
   "E03_base": "As a guide, air conditioner cleaning every 2 years is enough. But homes with pets collect hair and smells faster, so once a year is best. Early spring and early autumn are the best times.",
   "F04_note": "Ceiling cassette units are 23,300 yen for the first and 22,300 yen each from the second. Some areas can't be covered, so our staff will contact you.",
   "F05_note": "Requesting a staff member costs +3,000 yen.",
-  "C07_note": "The 3-item set is an anti-mould coating, outdoor unit cleaning and drain hose cleaning, for 7,500 yen per unit (9,500 yen if ordered separately).",
+  "C07_note": "The 3-item set is an anti-mould coating, outdoor unit cleaning and drain hose cleaning, for 7,000 yen per unit (9,500 yen if ordered separately).",
   "B06_note": "The price depends on whether the unit has auto-cleaning, so please tell us as far as you know.",
   "C05_note": "Our staff will tell you how the receipt will be issued.",
   "info_receipt": "Name on the receipt",

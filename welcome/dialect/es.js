@@ -139,7 +139,7 @@
   ],
   "C07": [
    "Tenía muchas ganas de explicarte este pack.",
-   "El pack de 3 servicios es recubrimiento antimoho, limpieza de la unidad exterior y limpieza de la manguera de desagüe, por 7500 yenes por aparato (9500 yenes si se piden por separado). El pack combinado es unidad exterior más recubrimiento antimoho, por 5000 yenes por aparato.",
+   "El pack de 3 servicios es recubrimiento antimoho, limpieza de la unidad exterior y limpieza de la manguera de desagüe, por 7000 yenes por aparato (9500 yenes si se piden por separado).",
    "Si no te decides, miramos las opciones juntos."
   ],
   "C08": [
@@ -320,7 +320,7 @@
   "E03_base": "Como referencia, limpiar el aire acondicionado cada 2 años es suficiente. Pero en casas con mascotas se acumulan pelos y olores más rápido, así que lo mejor es una vez al año. Las mejores épocas son el principio de la primavera y el principio del otoño.",
   "F04_note": "Los aparatos de cassette de techo cuestan 23300 yenes el primero y 22300 yenes cada uno a partir del segundo. Hay zonas que no podemos cubrir, así que nuestro personal se pondrá en contacto contigo.",
   "F05_note": "Elegir un técnico cuesta +3000 yenes.",
-  "C07_note": "El pack de 3 servicios es recubrimiento antimoho, limpieza de la unidad exterior y limpieza de la manguera de desagüe, por 7500 yenes por aparato (9500 yenes si se piden por separado).",
+  "C07_note": "El pack de 3 servicios es recubrimiento antimoho, limpieza de la unidad exterior y limpieza de la manguera de desagüe, por 7000 yenes por aparato (9500 yenes si se piden por separado).",
   "B06_note": "El precio cambia según si el aparato tiene autolimpieza, así que dinos lo que sepas.",
   "C05_note": "Nuestro personal te explicará cómo se emitirá el recibo.",
   "info_receipt": "Nombre en el recibo",

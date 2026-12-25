@@ -139,7 +139,7 @@
   ],
   "C07": [
    "Kanina ko pa gustong ipaliwanag ang set na ito.",
-   "Ang 3-item set ay anti-mould coating, paglilinis ng outdoor unit at paglilinis ng drain hose, sa 7,500 yen bawat unit (9,500 yen kung hiwa-hiwalay). Ang combo set ay outdoor unit at anti-mould coating, sa 5,000 yen bawat unit.",
+   "Ang 3-item set ay anti-mould coating, paglilinis ng outdoor unit at paglilinis ng drain hose, sa 7,000 yen bawat unit (9,500 yen kung hiwa-hiwalay).",
    "Kung hindi makapagpasya, tingnan natin nang sabay ang mga pagpipilian."
   ],
   "C08": [
@@ -320,7 +320,7 @@
   "E03_base": "Bilang gabay, sapat na ang paglilinis ng aircon kada 2 taon. Pero mas mabilis maipon ang balahibo at amoy sa mga bahay na may alagang hayop, kaya isang beses kada taon ang pinakamaganda. Ang simula ng tagsibol at simula ng taglagas ang pinakamagandang panahon.",
   "F04_note": "Ang ceiling cassette unit ay 23,300 yen para sa una at 22,300 yen bawat isa mula sa ikalawa. May mga lugar na hindi namin maaabot, kaya kokontakin kayo ng aming staff.",
   "F05_note": "Ang pag-request ng staff ay +3,000 yen.",
-  "C07_note": "Ang 3-item set ay anti-mould coating, paglilinis ng outdoor unit at paglilinis ng drain hose, sa 7,500 yen bawat unit (9,500 yen kung hiwa-hiwalay).",
+  "C07_note": "Ang 3-item set ay anti-mould coating, paglilinis ng outdoor unit at paglilinis ng drain hose, sa 7,000 yen bawat unit (9,500 yen kung hiwa-hiwalay).",
   "B06_note": "Nag-iiba ang presyo depende kung may auto-cleaning ang unit, kaya pakisabi hangga't alam ninyo.",
   "C05_note": "Sasabihin ng aming staff kung paano ibibigay ang resibo.",
   "info_receipt": "Pangalan sa resibo",

@@ -139,7 +139,7 @@
   ],
   "C07": [
    "Eu estava doido para explicar este kit.",
-   "O kit de 3 itens é revestimento antimofo, limpeza da unidade externa e limpeza da mangueira de dreno, por 7500 ienes por aparelho (9500 ienes se pedidos separadamente). O kit combinado é unidade externa mais revestimento antimofo, por 5000 ienes por aparelho.",
+   "O kit de 3 itens é revestimento antimofo, limpeza da unidade externa e limpeza da mangueira de dreno, por 7000 ienes por aparelho (9500 ienes se pedidos separadamente).",
    "Se não conseguir decidir, vamos ver as opções juntos."
   ],
   "C08": [
@@ -320,7 +320,7 @@
   "E03_base": "Como referência, limpar o ar-condicionado a cada 2 anos é suficiente. Mas casas com pets acumulam pelos e cheiros mais rápido, então uma vez por ano é o ideal. As melhores épocas são o começo da primavera e o começo do outono.",
   "F04_note": "Aparelhos de cassete de teto custam 23300 ienes o primeiro e 22300 ienes cada a partir do segundo. Algumas regiões não são atendidas, então a nossa equipe vai entrar em contato.",
   "F05_note": "Escolher um técnico custa +3000 ienes.",
-  "C07_note": "O kit de 3 itens é revestimento antimofo, limpeza da unidade externa e limpeza da mangueira de dreno, por 7500 ienes por aparelho (9500 ienes se pedidos separadamente).",
+  "C07_note": "O kit de 3 itens é revestimento antimofo, limpeza da unidade externa e limpeza da mangueira de dreno, por 7000 ienes por aparelho (9500 ienes se pedidos separadamente).",
   "B06_note": "O preço muda se o aparelho tem ou não limpeza automática, então informe o que souber.",
   "C05_note": "A nossa equipe vai explicar como o recibo será emitido.",
   "info_receipt": "Nome no recibo",

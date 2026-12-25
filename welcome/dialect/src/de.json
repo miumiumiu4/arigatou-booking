@@ -107,7 +107,7 @@
   "E03_base": "Als Richtwert reicht eine Klimaanlagenreinigung alle 2 Jahre. Aber in Haushalten mit Haustieren sammeln sich Haare und Gerüche schneller, deshalb ist einmal im Jahr am besten. Die beste Zeit ist der frühe Frühling und der frühe Herbst.",
   "F04_note": "Deckenkassettengeräte kosten 23300 Yen für das erste und 22300 Yen pro Gerät ab dem zweiten. Manche Gebiete können wir nicht abdecken, unser Team meldet sich bei dir.",
   "F05_note": "Einen bestimmten Techniker zu wünschen kostet +3000 Yen.",
-  "C07_note": "Das 3er-Set besteht aus Anti-Schimmel-Beschichtung, Reinigung des Außengeräts und Reinigung des Abflussschlauchs, für 7500 Yen pro Gerät (einzeln bestellt 9500 Yen).",
+  "C07_note": "Das 3er-Set besteht aus Anti-Schimmel-Beschichtung, Reinigung des Außengeräts und Reinigung des Abflussschlauchs, für 7000 Yen pro Gerät (einzeln bestellt 9500 Yen).",
   "B06_note": "Der Preis hängt davon ab, ob das Gerät eine Selbstreinigung hat, also gib bitte an, was du weißt.",
   "C05_note": "Unser Team erklärt dir, wie die Quittung ausgestellt wird.",
   "info_receipt": "Name auf der Quittung",
@@ -480,7 +480,7 @@
   ],
   "C07": [
    "Ich wollte dir dieses Set schon die ganze Zeit erklären.",
-   "Das 3er-Set besteht aus Anti-Schimmel-Beschichtung, Reinigung des Außengeräts und Reinigung des Abflussschlauchs, für 7500 Yen pro Gerät (einzeln bestellt 9500 Yen). Das Kombi-Set ist Außengerät plus Anti-Schimmel-Beschichtung, für 5000 Yen pro Gerät.",
+   "Das 3er-Set besteht aus Anti-Schimmel-Beschichtung, Reinigung des Außengeräts und Reinigung des Abflussschlauchs, für 7000 Yen pro Gerät (einzeln bestellt 9500 Yen).",
    "Wenn du dich nicht entscheiden kannst, schauen wir uns die Optionen zusammen an."
   ],
   "C08": [

@@ -280,7 +280,7 @@
         <div class="row-item"><div class="t"><b>天井埋め込み（天カセ・業務用）</b><span>1台目 23,300円・2台目から 22,300円/台｜対応できない地域があります。担当者よりご連絡します</span></div>
           <div class="ctr"><button type="button" data-k="tenkase" data-d="-1" aria-label="天井埋め込み（天カセ・業務用）を減らす">−</button><output id="o_tenkase">0</output><button type="button" data-k="tenkase" data-d="1" aria-label="天井埋め込み（天カセ・業務用）を増やす">＋</button></div></div>
         <p style="font-weight:700;margin:14px 0 2px">オプション（台数分お選びください）</p>
-        <div class="row-item"><div class="t"><b>3点セット</b><span>防カビ抗菌コート＋室外機＋ドレンホース｜7,500円/台（別々に頼むより2,000円お得）</span></div>
+        <div class="row-item"><div class="t"><b>3点セット</b><span>防カビ抗菌コート＋室外機＋ドレンホース｜7,000円/台（別々に頼むより2,500円お得）</span></div>
           <div class="ctr"><button type="button" data-k="set3" data-d="-1" aria-label="3点セットを減らす">−</button><output id="o_set3">0</output><button type="button" data-k="set3" data-d="1" aria-label="3点セットを増やす">＋</button></div></div>
         <div class="row-item"><div class="t"><b>防カビ・抗菌コート</b><span>3,000円/台</span></div>
           <div class="ctr"><button type="button" data-k="coat" data-d="-1" aria-label="防カビ・抗菌コートを減らす">−</button><output id="o_coat">0</output><button type="button" data-k="coat" data-d="1" aria-label="防カビ・抗菌コートを増やす">＋</button></div></div>
@@ -558,7 +558,7 @@
   });
   $('goForm').addEventListener('click', function () { showForm('はいから'); });
   // ---------- 予約フォーム（予約ページと同じ計算・同じ必須チェック。送信はしない） ----------
-  var NORMAL = { unit: 8900, auto: 6000, set3: 7500, coat: 3000, outdoor: 4000, drain: 2500, tenkase: 23300 };
+  var NORMAL = { unit: 8900, auto: 6000, set3: 7000, coat: 3000, outdoor: 4000, drain: 2500, tenkase: 23300 };
   // 天カセは壁掛けと別に数える（おまとめセットは12/25 さとぴー「3点セットのみにしよう」でなくした）
   var ZERO = { units: 1, auto: 0, set3: 0, coat: 0, outdoor: 0, drain: 0, tenkase: 0 };
   var st = Object.assign({}, ZERO);
@@ -918,7 +918,7 @@
     $('f_nominate').checked = true;
     $('doneMsg').innerHTML = '受付番号 <b>R0000-0</b>（試し）<br>（試しの画面です。予約は送っていません）';
     $('waitPanel').removeAttribute('hidden');
-    startThanks('R0000-0', [{ name: 'エアコンクリーニング 2台', amount: 17800 }, { name: '3点セット（防カビ抗菌コート・室外機・ドレンホース） 1台', amount: 7500 }], { date1: (function () { var t = new Date(Date.now() + 9 * 36e5 + 7 * 864e5); return t.toISOString().slice(0, 10); })(), time1: '9時〜12時', area: '大阪', address: '（試しの住所）', housing: '戸建て', pet: 'あり', pet_count: '1', payment: 'onsite', parking: '敷地内に駐車可', nominate_name: '（試しのスタッフ）' });
+    startThanks('R0000-0', [{ name: 'エアコンクリーニング 2台（台数割引 1台8,400円）', amount: 16800 }, { name: '3点セット（防カビ抗菌コート・室外機・ドレンホース） 1台', amount: 7000 }], { date1: (function () { var t = new Date(Date.now() + 9 * 36e5 + 7 * 864e5); return t.toISOString().slice(0, 10); })(), time1: '9時〜12時', area: '大阪', address: '（試しの住所）', housing: '戸建て', pet: 'あり', pet_count: '1', payment: 'onsite', parking: '敷地内に駐車可', nominate_name: '（試しのスタッフ）' });
   } else {
     track('到着');
     start();

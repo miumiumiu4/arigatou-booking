@@ -108,7 +108,7 @@ for (const f of (fs.existsSync(DL_SRC) ? fs.readdirSync(DL_SRC) : []).filter(f =
       for (const n of want) if (!got.includes(n)) throw new Error(`${f}: items.${i.id} に数字 ${n} が無い（金額・時間は元の文と同じに）`);
       if (/\{id\}/.test(i.a.buruko.join('')) && !/\{id\}/.test(dl.items[i.id].join(''))) throw new Error(`${f}: items.${i.id} に {id} が無い`);
     }
-    const NOTE_NUMS = { F04_note: ['23300', '22300'], F05_note: ['3000'], C07_note: ['7500', '9500'] };
+    const NOTE_NUMS = { F04_note: ['23300', '22300'], F05_note: ['3000'], C07_note: ['7000', '9500'] };
     for (const [k, want] of Object.entries(NOTE_NUMS)) for (const n of want) if (!nums(dl.t[k]).includes(n)) throw new Error(`${f}: t.${k} に数字 ${n} が無い`);
     if (!dl.q.MY) throw new Error(`${f}: q.MY が無い`);
   }
