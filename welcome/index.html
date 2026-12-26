@@ -431,10 +431,30 @@
     cfg = { test: q.get('test') || 'hp-chat', page: 'welcome', source: parts.join('&'), ref: q.get('ref') || '' };
   }
 
+  // ---------- 入口のA/Bテスト（12/26 さとぴー「A/Bで入れて」） ----------
+  // A＝前の入口（「ご予約でよろしいですか？」→「はい」→「ご予約フォームへ進む」。yes取りのねらい）
+  // B＝すぐフォーム。初めて来た端末でランダムに半分ずつ分け、同じ端末には同じ方を出し続ける。
+  // 予約の【流入元】の行に「入口：A／B」、計測とClarityにも印を付けて、完了率・金額・台数・確定を比べる。
+  // 確かめる用に ?ab=A / ?ab=B で一時的に切り替えられる（覚えない）
+  var AB = (function () {
+    var KEY = 'arigatou_entry_ab', force = String(new URLSearchParams(location.search).get('ab') || '').toUpperCase();
+    if (force === 'A' || force === 'B') return force;
+    var v = '';
+    try { v = localStorage.getItem(KEY) || ''; } catch (e) {}
+    if (v !== 'A' && v !== 'B') {
+      v = Math.random() < 0.5 ? 'A' : 'B';
+      try { localStorage.setItem(KEY, v); } catch (e) {}
+    }
+    return v;
+  })();
+  try { if (window.clarity) { clarity('set', 'entry_ab', AB); } } catch (e) {}
+  var REPEAT = !!(cfg.ref || /referral|repeat/.test(cfg.source));
   var MSG = {
     // 紹介リンク（?ref=）や ?from=referral で来た方にはご紹介向け、それ以外は初めての方向け
-    // 12/26 さとぴー「入れていいよ」：LPで予約ボタンを押した方に、もう一度「ご予約でよろしいですか」と聞かず、すぐフォームを出す
-    first: (cfg.ref || /referral|repeat/.test(cfg.source)) ? 'またお会いできて嬉しいです。ありがとうございます。下のフォームからご注文いただけます。' : 'ご覧いただきありがとうございます。下のフォームからエアコンクリーニングをご予約いただけます。',
+    // A は前の聞き方（はい／いいえ）、B はすぐフォーム
+    first: AB === 'A'
+      ? (REPEAT ? 'またお会いできて嬉しいです。ありがとうございます。ご注文でよろしいですか？' : 'ご覧いただきありがとうございます。エアコンクリーニングのご予約でよろしいですか？')
+      : (REPEAT ? 'またお会いできて嬉しいです。ありがとうございます。下のフォームからご注文いただけます。' : 'ご覧いただきありがとうございます。下のフォームからエアコンクリーニングをご予約いただけます。'),
     yes: 'お手数をお掛けしますが、ご予約フォームへのご入力をお願いできますでしょうか？',
     no: 'ごゆっくりメニューをご覧ください。'
   };
@@ -525,8 +545,12 @@
     chat.innerHTML = '';
     hideAll();
     resetForm();
-    addRow('in', esc(MSG.first));
-    showForm('すぐ表示');
+    if (AB === 'A') {
+      later(function () { say(MSG.first, function () { $('choices').hidden = false; }); }, reduce ? 0 : 300);
+    } else {
+      addRow('in', esc(MSG.first));
+      showForm('すぐ表示');
+    }
   }
 
   function showForm(note, menuCode) {
@@ -540,7 +564,7 @@
     var y = 0, el = $('formPanel');
     while (el) { y += el.offsetTop; el = el.offsetParent; }
     window.scrollTo({ top: Math.max(0, y - (hdr ? hdr.offsetHeight : 0) - 8), behavior: reduce ? 'auto' : 'smooth' });
-    track('フォーム遷移', note);
+    track('フォーム遷移', note + ' 入口' + AB);
   }
 
   // メニューとフォームの選択肢を作る
@@ -707,6 +731,7 @@
     var s = '【流入元】今回：' + (fromInfo.now || '直接・不明');
     if (fromInfo.first && fromInfo.first.indexOf(fromInfo.now + '（') !== 0) s += ' ／ 最初：' + fromInfo.first;
     if (adClick && s.indexOf(adClick.split('（')[0]) < 0) s += ' ／ 広告クリック：' + adClick;
+    s += ' ／ 入口：' + AB;
     return s;
   }
   // 紹介リンク（?ref=紹介コード）で来た方は、紹介コードを自動で入れる。
@@ -822,7 +847,7 @@
         var j; try { j = JSON.parse(txt); } catch (_) { j = { ok: true, id: '（確認メールをご覧ください）' }; }
         if (!j.ok) throw new Error(j.error || '送信失敗');
         var rid = /^[RT]\d{4}-[A-Z0-9]+$/.test(String(j.id)) ? String(j.id) : '';
-        track('申込完了', '台数:' + st.units + (st.tenkase ? ' 天カセ:' + st.tenkase : '') + ' 概算:' + total() + (ref ? ' 紹介コードあり' : '') + (rid ? ' 受付:' + rid : ''));
+        track('申込完了', '台数:' + st.units + (st.tenkase ? ' 天カセ:' + st.tenkase : '') + ' 概算:' + total() + ' 入口:' + AB + (ref ? ' 紹介コードあり' : '') + (rid ? ' 受付:' + rid : ''));
         adConversion(total(), rid);
         hideAll();
         $('doneMsg').innerHTML = '受付番号 <b>' + esc(j.id) + '</b><br>確認メールをお送りしました。作業日は担当者よりご連絡のうえ確定します。';
@@ -981,7 +1006,7 @@
     $('waitPanel').removeAttribute('hidden');
     startThanks('R0000-0', [{ name: 'エアコンクリーニング 2台（台数割引 1台8,400円）', amount: 16800 }, { name: '3点セット（防カビ抗菌コート・室外機・ドレンホース） 1台', amount: 7000 }], { date1: (function () { var t = new Date(Date.now() + 9 * 36e5 + 7 * 864e5); return t.toISOString().slice(0, 10); })(), time1: '9時〜12時', area: '大阪', address: '（試しの住所）', housing: '戸建て', pet: 'あり', pet_count: '1', payment: 'onsite', parking: '敷地内に駐車可', nominate_name: '（試しのスタッフ）' });
   } else {
-    track('到着');
+    track('到着', '入口' + AB);
     start();
   }
 })();

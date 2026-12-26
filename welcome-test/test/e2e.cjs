@@ -26,7 +26,7 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   });
   const snap = async n => { if (shots) await page.screenshot({ path: path.join(shots, n + '.png'), fullPage: n.includes('form') || n.includes('done') }); };
 
-  await page.goto(url + '?src=klp');
+  await page.goto(url + '?ab=B&src=klp');
   await page.locator('#formPanel').waitFor();
   assert.match(await page.locator('.testband').innerText(), /テスト用のページです/);
   assert.match(await page.title(), /^【テスト】/);
