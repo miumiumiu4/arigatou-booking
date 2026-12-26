@@ -97,7 +97,7 @@
     <p style="font-weight:700;margin:16px 0 4px">オプション（台数分お選びください）</p>
     <div class="row-item"><div class="t"><b>3点セット</b><span id="p_set3"></span></div>
       <div class="ctr"><button type="button" data-k="set3" data-d="-1">−</button><output id="o_set3">0</output><button type="button" data-k="set3" data-d="1">＋</button></div></div>
-    <label style="display:flex;align-items:center;gap:8px;margin:14px 0 4px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fffdf8;cursor:pointer"><input type="checkbox" id="late" style="width:20px;height:20px;padding:0;accent-color:var(--or)"><span>15:00〜18:00の枠でよい（さらに1台1,000円引き）<br><small style="font-weight:400;color:var(--muted)">チェックすると、下の希望時間がすべて15時〜18時になります</small></span></label>
+    <label style="display:flex;align-items:center;gap:8px;margin:14px 0 4px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fffdf8;cursor:pointer"><input type="checkbox" id="late" style="width:20px;height:20px;padding:0;accent-color:var(--or)"><span>15:00〜18:00の枠でよい（お会計の総額から1,000円引き）<br><small style="font-weight:400;color:var(--muted)">チェックすると、下の希望時間がすべて15時〜18時になります</small></span></label>
     <div class="row-item"><div class="t"><b>防カビ・抗菌コート</b><span>3,000円/台</span></div>
       <div class="ctr"><button type="button" data-k="coat" data-d="-1">−</button><output id="o_coat">0</output><button type="button" data-k="coat" data-d="1">＋</button></div></div>
     <div class="row-item"><div class="t"><b>室外機クリーニング</b><span>4,000円/台</span></div>
@@ -197,7 +197,7 @@ let CAMPAIGN = isCampaign();
 // 通常価格
 const NORMAL = { unit:8900, auto:6000, set3:9500, coat:3000, outdoor:4000, drain:2500 };
 // キャンペーン価格（〜9/30）
-// 帰省チケット価格（12/27 さとぴー決定）：1台6,000円（2台目以降も同じ）、お掃除機能付きは＋6,000円、15〜18時枠は1台1,000円引き、3点セット7,000円
+// 帰省チケット価格（12/27 さとぴー決定）：1台6,000円（2台目以降も同じ）、お掃除機能付きは＋6,000円、15〜18時枠は総額から1,000円引き（1台ごとではない・12/27 訂正）、3点セット7,000円
 const CAMP = { first:6000, add:6000, auto:6000, set3:7000, coat:3000, outdoor:4000, drain:2500, late:1000 };
 const NAMES = {
   units:"エアコンクリーニング", auto:"お掃除機能付き加算",
@@ -280,10 +280,12 @@ function calc(){
     const up = u >= 3 ? 8000 : u === 2 ? 8400 : NORMAL.unit;
     const disc = up < NORMAL.unit ? "（台数割引 1台"+yen(up)+"円）" : "";
     const late = $("#late").checked;
-    const unit = CAMP.first - (late ? CAMP.late : 0);
-    const amount = u*unit;
-    const items = [{name:"エアコンクリーニング（帰省チケット"+(late?"・15〜18時枠":"")+"）", qty:u, unit}];
-    lines.push({ name:NAMES.units+" "+u+"台"+(late?"（15〜18時枠 1台1,000円引き）":""), amount, normal:u*NORMAL.unit, items });
+    // 15〜18時枠の割引は総額から1,000円だけ。請求書の明細にマイナス行を作らないよう、1台目の単価から引く
+    const amount = u*CAMP.first - (late ? CAMP.late : 0);
+    const items = late
+      ? [{name:"エアコンクリーニング（帰省チケット・15〜18時枠1,000円引き）", qty:1, unit:CAMP.first - CAMP.late}].concat(u>1?[{name:"エアコンクリーニング（帰省チケット）", qty:u-1, unit:CAMP.first}]:[])
+      : [{name:"エアコンクリーニング（帰省チケット）", qty:u, unit:CAMP.first}];
+    lines.push({ name:NAMES.units+" "+u+"台"+(late?"（15〜18時枠 総額から1,000円引き）":""), amount, normal:u*NORMAL.unit, items });
   }
   ["auto","set3","coat","outdoor","drain"].forEach(k => {
     if (st[k]) {
