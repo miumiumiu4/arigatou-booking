@@ -338,15 +338,15 @@
           <div class="radios"><label><input type="radio" name="time1" value="9時〜12時" checked>9時〜12時</label><label><input type="radio" name="time1" value="12時〜15時">12時〜15時</label><label><input type="radio" name="time1" value="15時〜18時">15時〜18時</label><label><input type="radio" name="time1" value="上記以外で相談したい">上記以外で相談したい</label></div>
         </div>
         <div class="dateblk">
-          <label for="date2">作業日第二希望 <small class="req">必須</small></label>
+          <label for="date2">作業日第二希望 <small>任意</small></label>
           <input type="date" id="date2" name="date2">
-          <label>作業日第二希望時間 <small class="req">必須</small></label>
+          <label>作業日第二希望時間 <small>任意（日付を入れた方だけ）</small></label>
           <div class="radios"><label><input type="radio" name="time2" value="9時〜12時" checked>9時〜12時</label><label><input type="radio" name="time2" value="12時〜15時">12時〜15時</label><label><input type="radio" name="time2" value="15時〜18時">15時〜18時</label><label><input type="radio" name="time2" value="上記以外で相談したい">上記以外で相談したい</label></div>
         </div>
         <div class="dateblk">
-          <label for="date3">作業日第三希望 <small class="req">必須</small></label>
+          <label for="date3">作業日第三希望 <small>任意</small></label>
           <input type="date" id="date3" name="date3">
-          <label>作業日第三希望時間 <small class="req">必須</small></label>
+          <label>作業日第三希望時間 <small>任意（日付を入れた方だけ）</small></label>
           <div class="radios"><label><input type="radio" name="time3" value="9時〜12時" checked>9時〜12時</label><label><input type="radio" name="time3" value="12時〜15時">12時〜15時</label><label><input type="radio" name="time3" value="15時〜18時">15時〜18時</label><label><input type="radio" name="time3" value="上記以外で相談したい">上記以外で相談したい</label></div>
         </div>
         <p class="note">※ご希望日での対応が難しい場合は、1〜2日以内に日程再調整のご連絡をいたします。</p>
@@ -441,7 +441,8 @@
 
   var MSG = {
     // 紹介リンク（?ref=）や ?from=referral で来た方にはご紹介向け、それ以外は初めての方向け
-    first: (cfg.ref || /referral|repeat/.test(cfg.source)) ? 'またお会いできて嬉しいです。ありがとうございます。ご注文でよろしいですか？' : 'ご覧いただきありがとうございます。エアコンクリーニングのご予約でよろしいですか？',
+    // 12/26 さとぴー「入れていいよ」：LPで予約ボタンを押した方に、もう一度「ご予約でよろしいですか」と聞かず、すぐフォームを出す
+    first: (cfg.ref || /referral|repeat/.test(cfg.source)) ? 'またお会いできて嬉しいです。ありがとうございます。下のフォームからご注文いただけます。' : 'ご覧いただきありがとうございます。下のフォームからエアコンクリーニングをご予約いただけます。',
     yes: 'お手数をお掛けしますが、ご予約フォームへのご入力をお願いできますでしょうか？',
     no: 'ごゆっくりメニューをご覧ください。'
   };
@@ -550,7 +551,8 @@
     chat.innerHTML = '';
     hideAll();
     resetForm();
-    later(function () { say(MSG.first, function () { $('choices').hidden = false; }); }, reduce ? 0 : 300);
+    addRow('in', esc(MSG.first));
+    showForm('すぐ表示');
   }
 
   function showForm(note, menuCode) {
@@ -752,12 +754,18 @@
     if (refFromUrl) { $('ref_code').value = refFromUrl; $('refnote').hidden = false; }
   }
   function formError() {
-    var LABELS = { f_name: 'お名前', f_kana: 'ふりがな', f_phone: '電話番号', f_email: 'メールアドレス', f_area: 'エリア', f_address: 'ご住所', date1: '作業日第一希望', date2: '作業日第二希望', date3: '作業日第三希望' };
+    var LABELS = { f_name: 'お名前', f_kana: 'ふりがな', f_phone: '電話番号', f_email: 'メールアドレス', f_area: 'エリア', f_address: 'ご住所', date1: '作業日第一希望' };
     for (var id in LABELS) {
       var el = $(id), v = (el.value || '').trim();
       if (!v) return { el: el, text: LABELS[id] + 'を入力してください。' };
       if (id === 'f_email' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return { el: el, text: 'メールアドレスの形式をご確認ください。' };
       if (el.type === 'date' && el.min && v < el.min) return { el: el, text: LABELS[id] + 'は ' + el.min.replace(/-/g, '/') + ' 以降の日付を選んでください。' };
+    }
+    // 第二・第三希望は任意（12/26）。入れた場合だけ日付の下限を確かめる
+    var OPT = { date2: '作業日第二希望', date3: '作業日第三希望' };
+    for (var oid in OPT) {
+      var oel = $(oid), ov = (oel.value || '').trim();
+      if (ov && oel.min && ov < oel.min) return { el: oel, text: OPT[oid] + 'は ' + oel.min.replace(/-/g, '/') + ' 以降の日付を選んでください。' };
     }
     if (!document.querySelector('input[name=housing]:checked')) return { el: $('housing'), text: 'お住まいのタイプを選んでください。' };
     if (st.units + st.tenkase < 1) return { el: $('o_units'), text: 'エアコンの台数を選んでください。' };
@@ -814,7 +822,7 @@
     var ref = (data.ref_code || '').trim();
     if (ref) { data.ref = ref; data.ref_code = ref; note = '【紹介コード】' + ref + '\n' + note; }
     note = fromLine() + '\n' + note;
-    note = '【希望日】第1 ' + data.date1 + ' ／ 第2 ' + data.date2 + ' ／ 第3 ' + data.date3 + '\n' + note;
+    note = '【希望日】第1 ' + data.date1 + ' ／ 第2 ' + (data.date2 || 'なし') + ' ／ 第3 ' + (data.date3 || 'なし') + '\n' + note;
     var up = unitPrice(st.units), disc = up < NORMAL.unit ? '（台数割引 1台' + yen(up) + '円）' : '';
     var lines = [{ name: 'エアコンクリーニング ' + st.units + '台' + disc, amount: unitsAmount(), items: [{ name: 'エアコンクリーニング' + disc, qty: st.units, unit: up }] }];
     var NAMES = { auto: 'お掃除機能付き加算', set3: '3点セット（防カビ抗菌コート・室外機・ドレンホース）', coat: '防カビ・抗菌コート', outdoor: '室外機クリーニング', drain: 'ドレンホース洗浄', tenkase: '天井埋め込み（天カセ）' };

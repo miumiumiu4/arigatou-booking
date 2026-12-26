@@ -27,13 +27,13 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   const snap = async n => { if (shots) await page.screenshot({ path: path.join(shots, n + '.png'), fullPage: n.includes('form') || n.includes('done') }); };
 
   await page.goto(url + '?src=klp');
-  await page.getByRole('button', { name: 'はい' }).waitFor();
+  await page.locator('#formPanel').waitFor();
   assert.match(await page.locator('.testband').innerText(), /テスト用のページです/);
   assert.match(await page.title(), /^【テスト】/);
   assert.equal(await page.locator('meta[name=robots]').getAttribute('content'), 'noindex,nofollow');
   await snap('t1_greet');
-  await page.getByRole('button', { name: 'はい' }).click();
-  await page.getByRole('button', { name: 'ご予約フォームへ進む' }).click();
+  // 12/26：「はい」「ご予約フォームへ進む」の2タップはなくし、あいさつのあとすぐフォーム
+  assert.equal(await page.locator('#choices').isVisible(), false);
   await page.waitForTimeout(900);
   {
     const hb = await page.locator('header').boundingBox(), fb = await page.locator('#formPanel h2').boundingBox();

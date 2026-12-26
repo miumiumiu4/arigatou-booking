@@ -26,12 +26,12 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
 
   // 初めての方向けのあいさつ
   await page.goto(url + '?src=klp&utm_source=hp');
-  await page.getByRole('button', { name: 'はい' }).waitFor();
+  await page.locator('#formPanel').waitFor();
   assert.match(await page.locator('#chat').innerText(), /ご覧いただきありがとうございます/);
   assert.doesNotMatch(await page.content(), /テスト用のページです|ご予約フォーム（テスト）|ナノソル/);
   await snap('1_greet');
-  await page.getByRole('button', { name: 'はい' }).click();
-  await page.getByRole('button', { name: 'ご予約フォームへ進む' }).click();
+  // 12/26：「はい」「ご予約フォームへ進む」の2タップはなくし、あいさつのあとすぐフォーム
+  assert.equal(await page.locator('#choices').isVisible(), false);
   await page.waitForTimeout(900);
   { // フォームの見出しが上の帯に隠れていない
     const hb = await page.locator('header').boundingBox(), fb = await page.locator('#formPanel h2').boundingBox();
@@ -211,7 +211,7 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
   assert.equal(b.receipt_name, undefined); // 宛名は備考の1行だけで送る
   const hp = logged.filter(e => e.test === 'hp-chat'), th = logged.filter(e => e.test === 'thanks-chat');
   const ev = hp.map(e => e.event);
-  assert.deepEqual(ev, ['到着', 'はい', 'フォーム遷移', '申込完了']);
+  assert.deepEqual(ev, ['到着', 'フォーム遷移', '申込完了']);
   assert.equal(hp.length + th.length, logged.length);
   assert.ok(logged.every(e => e.page === 'welcome'));
   const tev = th.map(e => e.event + (e.note ? ':' + e.note : ''));
@@ -224,12 +224,12 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
 
   // 紹介リンクで来た方には「またお会いできて」
   await page.goto(url + '?ref=R1109-999');
-  await page.getByRole('button', { name: 'はい' }).waitFor();
+  await page.locator('#formPanel').waitFor();
   assert.match(await page.locator('#chat').innerText(), /またお会いできて嬉しいです/);
   // 紹介コードは覚えておき、あとで ?ref= なし（ホームページ等）から来ても入っている
   await page.goto(url + '?src=klp');
-  await page.getByRole('button', { name: 'はい' }).click();
-  await page.getByRole('button', { name: 'ご予約フォームへ進む' }).click();
+  // 12/26：「はい」「ご予約フォームへ進む」の2タップはなくし、あいさつのあとすぐフォーム
+  assert.equal(await page.locator('#choices').isVisible(), false);
   assert.equal(await page.inputValue('#ref_code'), 'R1109-999');
   assert.equal(await page.locator('#refnote').isVisible(), true);
 
@@ -336,14 +336,13 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
       return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, id: 'R1114-777' }) });
     });
     await p2.goto(url + '?src=adlp&utm_source=google&utm_medium=cpc&utm_campaign=test-20261114&gclid=TEST-gclid-123');
-    await p2.getByRole('button', { name: 'はい' }).click();
-    await p2.getByRole('button', { name: 'ご予約フォームへ進む' }).click();
+    await p2.locator('#formPanel').waitFor();
     const d2 = new Date(Date.now() + 9 * 3600e3 + 5 * 864e5).toISOString().slice(0, 10);
     await p2.fill('#f_name', 'テスト'); await p2.fill('#f_kana', 'てすと');
     await p2.fill('#f_phone', '0000000000'); await p2.fill('#f_email', 'test@example.com');
     await p2.selectOption('#f_area', '神奈川'); await p2.fill('#f_address', 'テスト住所');
     await p2.check('input[name=housing][value="戸建て"]');
-    for (const n of ['date1', 'date2', 'date3']) await p2.fill('#' + n, d2);
+    await p2.fill('#date1', d2); // 第二・第三希望は任意（12/26）。空でも送れる
     await p2.check('input[name=pet][value="なし"]');
     await p2.selectOption('#f_how', 'Googleの広告');
     await p2.fill('#f_howNote', '横浜で検索');
@@ -353,6 +352,8 @@ const shots = shotsAt > 0 ? process.argv[shotsAt + 1] : null;
     const b = booked2[0];
     assert.match(b.note, /【流入元】今回：src=adlp&utm_source=google&utm_medium=cpc&utm_campaign=test-20261114&gclid=TEST-gclid-123/);
     assert.match(b.note, /【きっかけ】Googleの広告（横浜で検索）/);
+    assert.match(b.note, /^【希望日】第1 \d{4}-\d{2}-\d{2} 9時〜12時 ／ 第2 なし ／ 第3 なし$/m);
+    assert.equal(b.date2, ''); assert.equal(b.date3, '');
     assert.ok(!('how' in b) && !('how_note' in b), '「何で知りましたか」が独立の項目で送られている');
     assert.ok(gtm.length >= 1, 'Googleのタグを読みにいっていない');
     const done = logged2.find(e => e.event === '申込完了');
