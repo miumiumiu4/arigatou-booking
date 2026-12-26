@@ -715,9 +715,22 @@
     } catch (_) {}
     return { now: now, first: first };
   })();
+  // Google広告のクリックID（gclid など）は、いちばん新しいものを90日このブラウザに覚えておく（12/26 さとぴー「直して」）。
+  // 広告から来て、その日は予約せず、後日あらためて来た人の予約にも「広告クリック」と残すため。名前などは入れない
+  var adClick = (function () {
+    var KEY = 'arigatou_adclick', q = new URLSearchParams(location.search), parts = [];
+    ['gclid', 'gbraid', 'wbraid'].forEach(function (k) { var v = (q.get(k) || '').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 150); if (v) parts.push(k + '=' + v); });
+    try {
+      if (parts.length) { localStorage.setItem(KEY, JSON.stringify({ p: parts.join('&'), at: Date.now() })); return ''; }
+      var v = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (v && v.p && Date.now() - v.at < 90 * 864e5) return v.p + '（' + new Date(v.at + 9 * 3600e3).toISOString().slice(5, 10).replace('-', '/') + '）';
+    } catch (_) {}
+    return '';
+  })();
   function fromLine() {
     var s = '【流入元】今回：' + (fromInfo.now || '直接・不明');
     if (fromInfo.first && fromInfo.first.indexOf(fromInfo.now + '（') !== 0) s += ' ／ 最初：' + fromInfo.first;
+    if (adClick && s.indexOf(adClick.split('（')[0]) < 0) s += ' ／ 広告クリック：' + adClick;
     return s;
   }
   // 紹介リンク（?ref=紹介コード）で来た方は、紹介コードを自動で入れる。

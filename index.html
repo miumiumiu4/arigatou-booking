@@ -237,6 +237,16 @@ const fromLine = (() => {
   const q = new URLSearchParams(location.search), parts = [];
   // 媒体・サイト名だけ（紹介コードや個人が分かる文は入れない）。英数字と . _ - 以外は捨てる
   ["src", "from", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"].forEach(k => { const v = (q.get(k) || "").replace(/[^A-Za-z0-9._-]/g, "").slice(0, 40); if (v) parts.push(k + "=" + v); });
+  // Google広告のクリックID。いちばん新しいものを90日このブラウザに覚えておき、後日の予約にも「広告クリック」と残す（12/26 さとぴー「直して」）
+  const clicks = [];
+  ["gclid", "gbraid", "wbraid"].forEach(k => { const v = (q.get(k) || "").replace(/[^A-Za-z0-9._-]/g, "").slice(0, 150); if (v) clicks.push(k + "=" + v); });
+  parts.push(...clicks);
+  let adClick = "";
+  try {
+    const AK = "arigatou_adclick";
+    if (clicks.length) localStorage.setItem(AK, JSON.stringify({ p: clicks.join("&"), at: Date.now() }));
+    else { const a = JSON.parse(localStorage.getItem(AK) || "null"); if (a && a.p && Date.now() - a.at < 90 * 864e5) adClick = a.p + "（" + new Date(a.at + 9 * 3600e3).toISOString().slice(5, 10).replace("-", "/") + "）"; }
+  } catch (_) {}
   let site = "";
   try { const h = (new URLSearchParams(location.search).get("_rf") || "").replace(/[^A-Za-z0-9.-]/g, "").slice(0, 80) || (document.referrer ? new URL(document.referrer).hostname : ""); if (h && h !== location.hostname) site = h; } catch (_) {}
   const now = parts.join("&") + (site ? (parts.length ? " " : "") + "参照元:" + site : "");
@@ -246,7 +256,7 @@ const fromLine = (() => {
     if (v && v.from && Date.now() - v.at < 90 * 864e5) first = v.from + "（" + new Date(v.at + 9 * 3600e3).toISOString().slice(5, 10).replace("-", "/") + "）";
     else if (now) localStorage.setItem(KEY, JSON.stringify({ from: now, at: Date.now() }));
   } catch (_) {}
-  return () => "【流入元】今回：" + (now || "直接・不明") + (first && first.indexOf(now + "（") !== 0 ? " ／ 最初：" + first : "");
+  return () => { let s = "【流入元】今回：" + (now || "直接・不明") + (first && first.indexOf(now + "（") !== 0 ? " ／ 最初：" + first : ""); if (adClick && s.indexOf(adClick.split("（")[0]) < 0) s += " ／ 広告クリック：" + adClick; return s; };
 })();
 
 // 紹介リンク（?ref=紹介コード）で来た方は、紹介コードを自動で入れる。90日間このブラウザに保存
