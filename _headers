@@ -5,3 +5,7 @@
 # テスト版は検索に出さない（ページ内の noindex に加えて）
 /welcome-test/*
   X-Robots-Tag: noindex
+
+# 帰省チケット専用の入り口（紹介された人だけに渡す）。検索には出さない
+/kisei/*
+  X-Robots-Tag: noindex
