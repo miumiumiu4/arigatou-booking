@@ -411,8 +411,8 @@
           <p class="bt">お風呂・キッチンのお掃除もご一緒にどうぞ</p>
           <p class="bl">お風呂・キッチンは2月スタート。先行予約を受付中です</p>
           <div class="chks">
-            <label><input type="checkbox" name="extra" class="bathopt" value="浴室・洗面台・トイレセット（33,000円）" data-price="33000">浴室・洗面台・トイレセット 33,000円<s>通常37,400円</s></label>
-            <label><input type="checkbox" name="extra" class="bathopt" value="キッチン・レンジフードセット（29,700円）" data-price="29700">キッチン・レンジフードセット 29,700円<s>通常36,300円</s></label>
+            <label><input type="checkbox" name="extra" class="bathopt" value="浴室・洗面台・トイレセット（33,000円）" data-price="33000" data-normal="37400">浴室・洗面台・トイレセット 33,000円<s>通常37,400円</s></label>
+            <label><input type="checkbox" name="extra" class="bathopt" value="キッチン・レンジフードセット（29,700円）" data-price="29700" data-normal="36300">キッチン・レンジフードセット 29,700円<s>通常36,300円</s></label>
           </div>
           <p class="note">※税込です。浴室鏡の水垢取り、エプロン内部の洗浄、浴室乾燥機の分解、追い焚き配管の洗浄は別料金です。お風呂・キッチンを選ぶと、作業日は2月1日以降から選べます。</p>
           <p class="bt" style="font-size:18px">ビフォーアフター</p>
@@ -681,6 +681,8 @@
     if (st.units && up < NORMAL.unit) { var d = (NORMAL.unit - up) * st.units; amt += d; parts.push('帰省チケット価格で' + yen(d) + '円お得（1台' + yen(up) + '円×' + st.units + '台）'); }
     if (lateDiscount()) { amt += lateDiscount(); parts.push('15〜18時の枠で1,000円お得'); }
     // 3点セットは別々に頼むより1台2,500円お得（表示だけ。請求額は変えない。12/28 さとぴー「その2500円分もお得の金額に足した方がいい」）
+    // お風呂・キッチンのセットも通常価格（みっちゃん本舗の表示）との差をお得に入れる（表示だけ）
+    document.querySelectorAll('.bathopt:checked').forEach(function (c) { var d = (+c.dataset.normal || 0) - (+c.dataset.price || 0); if (d > 0) { amt += d; parts.push(c.value.replace(/（.*）$/, '') + 'で' + yen(d) + '円お得'); } });
     var sd = (NORMAL.coat + NORMAL.outdoor + NORMAL.drain - NORMAL.set3) * (st.set3 || 0);
     if (sd > 0) { amt += sd; parts.push('3点セットで' + yen(sd) + '円お得（1台' + yen(sd / st.set3) + '円×' + st.set3 + '台）'); }
     var td = tenkaseDiscount();
@@ -834,7 +836,7 @@
   }
   $('f_zip').addEventListener('focus', loadZip);
   $('f_zip').addEventListener('input', checkZip);
-  document.querySelectorAll('.bathopt').forEach(function (c) { c.addEventListener('change', applyBathDate); });
+  document.querySelectorAll('.bathopt').forEach(function (c) { c.addEventListener('change', function () { applyBathDate(); renderEst(); }); });
   // どのサイトから来たか（今回と、90日以内の最初の来訪）。予約の備考に【流入元】として残す
   var fromInfo = (function () {
     var q = new URLSearchParams(location.search), parts = [];
