@@ -704,7 +704,8 @@
     $('e_total').textContent = yen(total());
     $('hdrTotal').textContent = yen(total());
     var di = discountInfo();
-    $('e_disc').textContent = di.text; $('e_disc').hidden = !di.amt;
+    // 12/28 さとぴー「余計な文字は全て消してお得という文字と金額のみの表示に」→内訳は出さず合計だけ
+    $('e_disc').textContent = di.amt ? yen(di.amt) + '円お得' : ''; $('e_disc').hidden = !di.amt;
     $('hdrSave').textContent = di.amt ? yen(di.amt) + '円お得' : ''; $('hdrSave').hidden = !di.amt;
     document.querySelectorAll('.bk .ctr button').forEach(function (b) {
       var k = b.dataset.k, d = +b.dataset.d;
