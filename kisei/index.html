@@ -344,26 +344,22 @@
         <label for="f_zip">郵便番号 <small>必須・伺える地域かすぐにわかります</small></label><input type="text" id="f_zip" name="zip" inputmode="numeric" autocomplete="off" placeholder="例：2200004" maxlength="8">
         <p class="zipmsg" id="zipMsg" role="status" aria-live="polite" hidden></p>
         <label class="zipfee" id="zipFeeRow" hidden><input type="checkbox" id="f_zipFee">出張費5,000円（税込）がかかる形で予約します</label>
-        <div class="g2">
-          <div><label for="f_name">お名前 <small>必須</small></label><input type="text" id="f_name" name="name" autocomplete="off"></div>
-          <div><label for="f_phone">電話番号 <small>必須</small></label><input type="tel" id="f_phone" name="phone" autocomplete="off"></div>
-        </div>
+        <label for="f_area">エリア（都府県） <small>必須</small></label>
+          <select id="f_area" name="area">
+            <option value="">選択してください</option>
+            <optgroup label="関東"><option>東京</option><option>神奈川</option><option>埼玉</option><option>千葉</option></optgroup>
+            <optgroup label="中部"><option>愛知</option><option>岐阜</option></optgroup>
+            <optgroup label="関西"><option>大阪</option><option>兵庫</option><option>和歌山</option></optgroup>
+            <optgroup label="九州"><option>福岡</option><option>佐賀</option><option>熊本</option></optgroup>
+            <optgroup label="東北"><option>宮城</option></optgroup>
+            <optgroup label="その他"><option>その他（備考にご記入ください）</option></optgroup>
+          </select>
+        <label for="f_address">ご住所 <small>必須・郵便番号から途中まで入ります。番地・建物名・部屋番号を続けてご記入ください</small></label><input type="text" id="f_address" name="address" autocomplete="off">
+        <label for="f_name">お名前 <small>必須</small></label><input type="text" id="f_name" name="name" autocomplete="off">
         <label for="f_kana">ふりがな <small>必須</small></label><input type="text" id="f_kana" name="kana" autocomplete="off">
+        <label for="f_phone">電話番号 <small>必須</small></label><input type="tel" id="f_phone" name="phone" autocomplete="off">
         <label for="f_email">メールアドレス <small>必須（確認メールの送付先）</small></label>
         <input type="email" id="f_email" name="email" autocomplete="off">
-        <div class="g2">
-          <div><label for="f_area">エリア（都府県） <small>必須</small></label>
-            <select id="f_area" name="area">
-              <option value="">選択してください</option>
-              <optgroup label="関東"><option>東京</option><option>神奈川</option><option>埼玉</option><option>千葉</option></optgroup>
-              <optgroup label="中部"><option>愛知</option><option>岐阜</option></optgroup>
-              <optgroup label="関西"><option>大阪</option><option>兵庫</option><option>和歌山</option></optgroup>
-              <optgroup label="九州"><option>福岡</option><option>佐賀</option><option>熊本</option></optgroup>
-              <optgroup label="東北"><option>宮城</option></optgroup>
-              <optgroup label="その他"><option>その他（備考にご記入ください）</option></optgroup>
-            </select></div>
-        </div>
-        <label for="f_address">ご住所 <small>必須・郵便番号から途中まで入ります。番地・建物名・部屋番号を続けてご記入ください</small></label><input type="text" id="f_address" name="address" autocomplete="off">
         <label>お住まいのタイプ <small>必須</small></label>
         <div class="radios" id="housing"><label><input type="radio" name="housing" value="戸建て">戸建て</label><label><input type="radio" name="housing" value="マンション・アパート">マンション・アパート</label><label><input type="radio" name="housing" value="その他（店舗・事務所など）">その他（店舗・事務所など）</label></div>
         <div class="dateblk">
@@ -918,7 +914,7 @@
   }
   function formError() {
     if (!kiseiOpen()) return { el: $('formMsg'), text: '帰省チケットの受付は終了しました（お申し込み期限は2027年3月31日まででした）。' };
-    var LABELS = { f_name: 'お名前', f_kana: 'ふりがな', f_phone: '電話番号', f_email: 'メールアドレス', f_area: 'エリア', f_address: 'ご住所', date1: '作業日第一希望' };
+    var LABELS = { f_area: 'エリア', f_address: 'ご住所', f_name: 'お名前', f_kana: 'ふりがな', f_phone: '電話番号', f_email: 'メールアドレス', date1: '作業日第一希望' };
     for (var id in LABELS) {
       var el = $(id), v = (el.value || '').trim();
       if (!v) return { el: el, text: LABELS[id] + 'を入力してください。' };
