@@ -205,6 +205,32 @@
   .bk .petrow select { width: auto; min-width: 96px; font-size: 18px; padding: 6px 10px; flex: 0 0 auto; }
   .bk .petrow select:disabled { opacity: .35; }
   .bk .petrow .other { flex: 1 0 100%; font-size: 18px; padding: 8px 10px; }
+  /* 郵便番号で伺えるか（12/28 さとぴー「その３つで本番に出して」） */
+  .bk .zipmsg { border-radius: 10px; padding: 10px 12px; margin: 8px 0 0; font-size: 17px; font-weight: 700; }
+  .bk .zipmsg.ok { background: #e6f7ec; color: #1b7a3d; }
+  .bk .zipmsg.fee { background: #fff4d6; color: #8a5a00; }
+  .bk .zipmsg.ng { background: #fde2e2; color: #c92a2a; }
+  .bk .zipmsg.chk { background: #f1f3f5; color: var(--muted); font-weight: 600; }
+  .bk .zipfee { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; padding: 10px 12px; border: 2px solid #f0b400; border-radius: 10px; font-weight: 700; font-size: 17px; background: #fffaf0; }
+  .bk .zipfee input { width: 20px; height: 20px; padding: 0; accent-color: #e8590c; flex: 0 0 auto; }
+  /* お風呂・キッチン（橋口さん・宮脇さんの地域だけ。作業は2/1から） */
+  .bk .bathbox { border: 2px solid #4dabf7; border-radius: 14px; padding: 4px 14px 14px; margin-top: 16px; background: #f3f9ff; }
+  .bk .bathbox .bt { font-size: 20px; font-weight: 900; margin: 10px 0 2px; color: #1864ab; }
+  .bk .bathbox .bl { font-size: 17px; font-weight: 800; color: #c92a2a; margin: 0 0 8px; }
+  .bk .bathbox .chks { grid-template-columns: 1fr; }
+  .bk .bathbox .chks label { background: #fff; }
+  .bk .bathbox .chks s { color: var(--muted); font-weight: 400; margin-left: 4px; }
+  .ba-strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 2px 10px; -webkit-overflow-scrolling: touch; }
+  .ba-card { flex: 0 0 86%; max-width: 420px; scroll-snap-align: start; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.12); padding: 8px; margin: 0; }
+  .ba-card .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ba-card .ph { position: relative; aspect-ratio: 3 / 4; background: #e9ecef; border-radius: 8px; overflow: hidden; }
+  .ba-card.one .pair { grid-template-columns: 1fr; }
+  .ba-card.one .ph { aspect-ratio: 4 / 3; }
+  .ba-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ba-card .tag { position: absolute; left: 6px; top: 6px; background: rgba(0,0,0,.65); color: #fff; font-size: 13px; font-weight: 700; padding: 1px 8px; border-radius: 6px; }
+  .ba-card .tag.af { background: #e8590c; }
+  .ba-card figcaption { font-size: 15px; font-weight: 700; margin-top: 6px; }
+  .ba-hint { font-size: 15px; color: var(--muted); margin: 0; }
   .bk .refnote { background: #fdeee2; border-radius: 10px; padding: 8px 12px; font-size: 17px; margin-top: 8px; }
   /* 送信後の案内係チャット（thanks.js） */
   #thanksPanel { margin-top: 16px; }
@@ -333,8 +359,10 @@
               <optgroup label="東北"><option>宮城</option></optgroup>
               <optgroup label="その他"><option>その他（備考にご記入ください）</option></optgroup>
             </select></div>
-          <div><label for="f_zip">郵便番号</label><input type="text" id="f_zip" name="zip" inputmode="numeric" autocomplete="off"></div>
+          <div><label for="f_zip">郵便番号 <small>必須</small></label><input type="text" id="f_zip" name="zip" inputmode="numeric" autocomplete="off" placeholder="例：2200004" maxlength="8"></div>
         </div>
+        <p class="zipmsg" id="zipMsg" role="status" aria-live="polite" hidden></p>
+        <label class="zipfee" id="zipFeeRow" hidden><input type="checkbox" id="f_zipFee">出張費5,000円（税込）がかかる形で予約します</label>
         <label for="f_address">ご住所 <small>必須</small></label><input type="text" id="f_address" name="address" autocomplete="off">
         <label>お住まいのタイプ <small>必須</small></label>
         <div class="radios" id="housing"><label><input type="radio" name="housing" value="戸建て">戸建て</label><label><input type="radio" name="housing" value="マンション・アパート">マンション・アパート</label><label><input type="radio" name="housing" value="その他（店舗・事務所など）">その他（店舗・事務所など）</label></div>
@@ -379,6 +407,18 @@
           <label><input type="checkbox" name="extra" value="キッチンの換気扇（8,000円）" data-price="8000">キッチンの換気扇（8,000円）</label>
         </div>
         <p class="note">※選ぶと上の概算金額に入ります。</p>
+        <div class="bathbox" id="bathBox" hidden>
+          <p class="bt">お風呂・キッチンのお掃除もご一緒にどうぞ</p>
+          <p class="bl">お風呂・キッチンは2月スタート。先行予約を受付中です</p>
+          <div class="chks">
+            <label><input type="checkbox" name="extra" class="bathopt" value="浴室・洗面台・トイレセット（33,000円）" data-price="33000">浴室・洗面台・トイレセット 33,000円<s>通常37,400円</s></label>
+            <label><input type="checkbox" name="extra" class="bathopt" value="キッチン・レンジフードセット（29,700円）" data-price="29700">キッチン・レンジフードセット 29,700円<s>通常36,300円</s></label>
+          </div>
+          <p class="note">※税込です。浴室鏡の水垢取り、エプロン内部の洗浄、浴室乾燥機の分解、追い焚き配管の洗浄は別料金です。お風呂・キッチンを選ぶと、作業日は2月1日以降から選べます。</p>
+          <p class="bt" style="font-size:18px">ビフォーアフター</p>
+          <p class="ba-hint">横にスライドすると、ほかの写真も見られます</p>
+          <div class="ba-strip"><figure class="ba-card"><div class="pair"><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-redtub-before.jpg" alt="赤い浴槽のくすみの作業前" loading="lazy" decoding="async"><span class="tag">作業前</span></div><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-redtub-after.jpg" alt="赤い浴槽のくすみの作業後" loading="lazy" decoding="async"><span class="tag af">作業後</span></div></div><figcaption>赤い浴槽のくすみ</figcaption></figure><figure class="ba-card"><div class="pair"><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-horo-before.jpg" alt="ホーローの壁の水垢の作業前" loading="lazy" decoding="async"><span class="tag">作業前</span></div><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-horo-after.jpg" alt="ホーローの壁の水垢の作業後" loading="lazy" decoding="async"><span class="tag af">作業後</span></div></div><figcaption>ホーローの壁の水垢</figcaption></figure><figure class="ba-card"><div class="pair"><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-tub-before.jpg" alt="浴槽のふちと水栓まわりの作業前" loading="lazy" decoding="async"><span class="tag">作業前</span></div><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-tub-after.jpg" alt="浴槽のふちと水栓まわりの作業後" loading="lazy" decoding="async"><span class="tag af">作業後</span></div></div><figcaption>浴槽のふちと水栓まわり</figcaption></figure><figure class="ba-card"><div class="pair"><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-glass-before.jpg" alt="浴室ドアのガラスのくもりの作業前" loading="lazy" decoding="async"><span class="tag">作業前</span></div><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-glass-after.jpg" alt="浴室ドアのガラスのくもりの作業後" loading="lazy" decoding="async"><span class="tag af">作業後</span></div></div><figcaption>浴室ドアのガラスのくもり</figcaption></figure><figure class="ba-card"><div class="pair"><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-floor-before.jpg" alt="浴室の床のタイルの作業前" loading="lazy" decoding="async"><span class="tag">作業前</span></div><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-floor-after.jpg" alt="浴室の床のタイルの作業後" loading="lazy" decoding="async"><span class="tag af">作業後</span></div></div><figcaption>浴室の床のタイル</figcaption></figure><figure class="ba-card"><div class="pair"><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-sink-ig1.jpg" alt="キッチンのシンクの水垢の作業前" loading="lazy" decoding="async"><span class="tag">作業前</span></div><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-sink-ig2.jpg" alt="キッチンのシンクの水垢の作業後" loading="lazy" decoding="async"><span class="tag af">半分だけ磨いたところ</span></div></div><figcaption>キッチンのシンクの水垢</figcaption></figure><figure class="ba-card one"><div class="pair"><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-sink-mirror-1.jpg" alt="シンクを鏡のように磨いた仕上がり" loading="lazy" decoding="async"></div></div><figcaption>シンクを鏡のように磨いた仕上がり</figcaption></figure><figure class="ba-card one"><div class="pair"><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-sink-mirror-2.jpg" alt="映り込むほどのシンク" loading="lazy" decoding="async"></div></div><figcaption>映り込むほどのシンク</figcaption></figure><figure class="ba-card one"><div class="pair"><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-sink-mirror-3.jpg" alt="天井の照明が映るシンク" loading="lazy" decoding="async"></div></div><figcaption>天井の照明が映るシンク</figcaption></figure><figure class="ba-card one"><div class="pair"><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-takara35.jpg" alt="築35年の浴室（作業前）" loading="lazy" decoding="async"></div></div><figcaption>築35年の浴室（作業前）</figcaption></figure><figure class="ba-card one"><div class="pair"><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-bath-mirror-silica.jpg" alt="鏡と棚のくもり（作業前）" loading="lazy" decoding="async"></div></div><figcaption>鏡と棚のくもり（作業前）</figcaption></figure><figure class="ba-card one"><div class="pair"><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-floor-tile20.jpg" alt="約20年使った浴室の床" loading="lazy" decoding="async"></div></div><figcaption>約20年使った浴室の床</figcaption></figure><figure class="ba-card one"><div class="pair"><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-emboss-sink.jpg" alt="凹凸のある洗面台（作業前）" loading="lazy" decoding="async"></div></div><figcaption>凹凸のある洗面台（作業前）</figcaption></figure><figure class="ba-card one"><div class="pair"><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-marble.jpg" alt="大理石の床の白いシミ（作業前）" loading="lazy" decoding="async"></div></div><figcaption>大理石の床の白いシミ（作業前）</figcaption></figure><figure class="ba-card one"><div class="pair"><div class="ph"><img src="https://mitchan-honpo.com/assets/ba-sink-training-poster.jpg" alt="シンク磨きの研修のようす" loading="lazy" decoding="async"></div></div><figcaption>シンク磨きの研修のようす</figcaption></figure></div>
+        </div>
         <label><input type="checkbox" id="f_nominate" name="nominate" style="width:18px;height:18px;padding:0;margin-right:6px;vertical-align:middle;accent-color:#e8590c">スタッフの指名を希望する（＋3,000円）</label>
         <div id="nominateRow" hidden><label for="f_nominateName">ご希望のスタッフ名</label><input type="text" id="f_nominateName" name="nominate_name" autocomplete="off"></div>
         <label>エアコン以外のお掃除もご相談いただけます <small>任意・料金は担当者からご案内します</small></label>
@@ -684,9 +724,10 @@
     st = Object.assign({}, ZERO);
     $('formMsg').hidden = true;
     $('petCountRow').hidden = true; $('nominateRow').hidden = true; syncPets();
-    var sb = $('form').querySelector('button[type=submit]'); sb.disabled = false; sb.textContent = 'この内容で予約する';
+    var sb = $('form').querySelector('button[type=submit]'); sb.disabled = false; sb.removeAttribute('data-busy'); sb.textContent = 'この内容で予約する';
     applyRef();
     if ($('late')) applyLate();
+    zipState = { st: -1, city: '', bath: false }; $('bathBox').hidden = true; showZip(); applyBathDate();
     if (!kiseiOpen()) {
       sb.disabled = true; sb.textContent = '帰省チケットの受付は終了しました';
       document.querySelectorAll('.kisei-deadline').forEach(function (b) { b.innerHTML = '<span style="font-size:20px">帰省チケットの受付は終了しました</span><br><span style="font-size:16px;font-weight:700">お申し込み期限は2027年3月31日まででした。ありがとうございました。</span>'; });
@@ -734,13 +775,66 @@
   }
   $('late').addEventListener('change', applyLate);
   // 作業希望日は明後日以降（日本時間）
+  var baseDateMin = '';
   (function () {
     var now = new Date(Date.now() + 9 * 3600 * 1000);
     now.setUTCDate(now.getUTCDate() + 2);
     var min = now.toISOString().slice(0, 10);
     if (min < KISEI.workFrom) min = KISEI.workFrom;
+    baseDateMin = min;
     ['date1', 'date2', 'date3'].forEach(function (n) { $(n).min = min; $(n).max = KISEI.workTo; });
   })();
+
+  // 郵便番号で伺えるかを3段で出す（12/28 さとぴー「その３つで本番に出して」）
+  //  1 = 担当エリア内 → そのまま予約、2 = 少し遠い → 出張費5,000円（税込）に同意して予約、3 = まだ伺えない → 予約できない
+  //  元はスタッフのエリア早見表（スタッフ名は入れていない）。b=1 の市区町村だけお風呂・キッチンを出す
+  var BATH_FROM = '2027-02-01';
+  var zipData = null, zipLoading = null, zipState = { st: -1, city: '', bath: false };
+  function zipNorm(v) { return String(v || '').normalize('NFKC').replace(/[^0-9]/g, ''); }
+  function loadZip() {
+    if (zipData || zipLoading) return zipLoading;
+    zipLoading = fetch('zip-area.json', { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) { zipData = d; checkZip(); }).catch(function () { zipLoading = null; zipState = { st: -2, city: '', bath: false }; showZip(); });
+    return zipLoading;
+  }
+  function zipCity(z) {
+    var runs = zipData.z[z.slice(0, 3)]; if (!runs) return null;
+    var suf = z.slice(3);
+    for (var i = 0; i < runs.length; i++) { var str = runs[i][1]; for (var j = 0; j < str.length; j += 4) if (str.substr(j, 4) === suf) return zipData.c[runs[i][0]]; }
+    return null;
+  }
+  function checkZip() {
+    var z = zipNorm($('f_zip').value);
+    if (z.length < 7) zipState = { st: z.length ? 0 : -1, city: '', bath: false };
+    else if (!zipData) { zipState = { st: -3, city: '', bath: false }; loadZip(); }
+    else { var c = zipCity(z.slice(0, 7)); zipState = c ? { st: c[1], city: c[0], bath: c[2] === 1 } : { st: 9, city: '', bath: false }; }
+    showZip();
+  }
+  function showZip() {
+    var m = $('zipMsg'), f = $('zipFeeRow'), s = zipState.st;
+    m.className = 'zipmsg'; f.hidden = s !== 2; if (s !== 2) $('f_zipFee').checked = false;
+    var t = '', k = '';
+    if (s === 1) { t = '担当エリア内です（' + zipState.city + '）'; k = 'ok'; }
+    else if (s === 2) { t = '担当エリアの外のため、出張費5,000円（税込）がかかる形でもよろしいでしょうか？（' + zipState.city + '）'; k = 'fee'; }
+    else if (s === 3) { t = '申し訳ありません、この地域はまだ伺えません（' + zipState.city + '）'; k = 'ng'; }
+    else if (s === 9) { t = 'この郵便番号が見つかりません。番号をご確認ください。'; k = 'ng'; }
+    else if (s === -3) { t = '確認しています…'; k = 'chk'; }
+    m.textContent = t; m.hidden = !t; if (k) m.classList.add(k);
+    var sb = $('form').querySelector('button[type=submit]');
+    if (kiseiOpen() && !sb.matches('[data-busy]')) { sb.disabled = s === 3; sb.textContent = s === 3 ? 'この地域はまだ伺えません' : 'この内容で予約する'; }
+    // お風呂・キッチンは対応地域だけ（地域の外にしたら選んだ分も外す）
+    var bb = $('bathBox'), on = zipState.bath && (s === 1 || s === 2);
+    if (bb.hidden === on) { bb.hidden = !on; if (!on) document.querySelectorAll('.bathopt:checked').forEach(function (c) { c.checked = false; }); applyBathDate(); renderEst(); }
+  }
+  function bathChosen() { return !!document.querySelector('.bathopt:checked'); }
+  // お風呂・キッチンを選んだら作業日は2/1以降だけ（12/28 さとぴー「お風呂の予約は2月からね」）
+  function applyBathDate() {
+    var min = baseDateMin; if (bathChosen() && min < BATH_FROM) min = BATH_FROM;
+    ['date1', 'date2', 'date3'].forEach(function (n) { $(n).min = min; if ($(n).value && $(n).value < min) $(n).value = ''; });
+  }
+  $('f_zip').addEventListener('focus', loadZip);
+  $('f_zip').addEventListener('input', checkZip);
+  document.querySelectorAll('.bathopt').forEach(function (c) { c.addEventListener('change', applyBathDate); });
   // どのサイトから来たか（今回と、90日以内の最初の来訪）。予約の備考に【流入元】として残す
   var fromInfo = (function () {
     var q = new URLSearchParams(location.search), parts = [];
@@ -815,6 +909,12 @@
       if (ov && oel.min && ov < oel.min) return { el: oel, text: OPT[oid] + 'は ' + oel.min.replace(/-/g, '/') + ' 以降の日付を選んでください。' };
       if (ov && oel.max && ov > oel.max) return { el: oel, text: OPT[oid] + 'は 2027/04/15 までの日付を選んでください（4月16日以降の作業はご予約いただけません）。' };
     }
+    var zs = zipState.st;
+    if (zs === -1 || zs === 0) return { el: $('f_zip'), text: '郵便番号を7けたで入力してください。' };
+    if (zs === 9) return { el: $('f_zip'), text: 'この郵便番号が見つかりません。番号をご確認ください。' };
+    if (zs === 3) return { el: $('f_zip'), text: '申し訳ありません、この地域はまだ伺えません。' };
+    if (zs === 2 && !$('f_zipFee').checked) return { el: $('zipFeeRow'), text: '担当エリアの外のため、出張費5,000円（税込）がかかります。よろしければチェックを入れてください。' };
+    if (bathChosen() && $('date1').value < BATH_FROM) return { el: $('date1'), text: 'お風呂・キッチンは2月スタートのため、作業日は2027/02/01以降を選んでください。' };
     if (!document.querySelector('input[name=housing]:checked')) return { el: $('housing'), text: 'お住まいのタイプを選んでください。' };
     if (st.units + st.tenkase < 1) return { el: $('o_units'), text: 'エアコンの台数を選んでください。' };
     if (!document.querySelector('input[name=pet]:checked')) return { el: $('pet'), text: 'ペットの有無を選んでください。' };
@@ -867,7 +967,10 @@
     add.push('【ペット】' + (data.pet || '') + (data.pet === 'あり' && pets.text ? '（' + pets.text + '）' : ''));
     if (data.model) add.push('【メーカー・型番】' + data.model);
     if (st.tenkase) add.push('【天カセ】' + st.tenkase + '台（対応地域の確認が要ります）');
-    if (extras.length) add.push('【その他のお掃除】' + extras.join('、'));
+    if (extras.length) add.push('【その他のお掃除】' + extras.join('、') + (bathChosen() ? '（お風呂・キッチンは2月以降の先行予約）' : ''));
+    if (zipState.st === 1) add.push('【郵便番号の判定】担当エリア内（' + zipState.city + '）');
+    else if (zipState.st === 2) add.push('【郵便番号の判定】担当エリア外・出張費5,000円（税込）に同意（' + zipState.city + '）※出張費は概算金額に入っていません');
+    else if (zipState.st === -2 || zipState.st === -3) add.push('【郵便番号の判定】読み込めず（担当が確認してください）');
     if ($('f_nominate').checked) add.push('【スタッフ指名（＋3,000円）】' + (data.nominate_name || '名前未記入'));
     if (data.coupon) add.push('【クーポンコード】' + data.coupon);
     var intro = (data.introducer || '').trim().replace(/\s+/g, ' ').slice(0, 40);
@@ -908,7 +1011,7 @@
       total: total(), normal_total: total(), submitted_at: new Date().toISOString(), page: location.href,
       src: 'kisei' + (cfg.source ? '?' + cfg.source : '')
     });
-    btn.disabled = true; btn.textContent = '送信中…'; $('formMsg').hidden = true;
+    btn.disabled = true; btn.setAttribute('data-busy', '1'); btn.textContent = '送信中…'; $('formMsg').hidden = true;
     fetch(CONFIG.GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
       .then(function (r) { return r.text(); })
       .then(function (txt) {
@@ -928,7 +1031,7 @@
       .catch(function (err) {
         $('formMsg').textContent = '送信できませんでした。☎080-4177-2272 までご連絡ください。（' + err.message + '）';
         $('formMsg').hidden = false;
-        btn.disabled = false; btn.textContent = 'この内容で予約する';
+        btn.disabled = false; btn.removeAttribute('data-busy'); btn.textContent = 'この内容で予約する';
       });
   });
   // 予約した方に、ご自身の紹介リンクを表示（紹介コード＝受付番号。いまの予約ページと同じ）
