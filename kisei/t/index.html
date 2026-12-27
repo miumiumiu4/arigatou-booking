@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>帰省チケット｜ありがとうエアコンお掃除専門店</title>
+<style>
+  body { margin: 0; background: #eef6fb; font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; color: #1d3557; }
+  .wrap { max-width: 460px; margin: 0 auto; padding: 16px 14px 40px; }
+  h1 { font-size: 18px; text-align: center; margin: 4px 0 4px; }
+  p.lead { font-size: 14px; text-align: center; margin: 0 0 12px; line-height: 1.6; }
+  #ticket { width: 100%; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.12); background: #fff; display: block; min-height: 300px; }
+  .btn { display: block; width: 100%; box-sizing: border-box; text-align: center; border: 0; border-radius: 12px; padding: 16px 10px; font-size: 17px; font-weight: 700; margin: 12px 0 0; text-decoration: none; cursor: pointer; }
+  .line { background: #06c755; color: #fff; }
+  .share { background: #1e8fd6; color: #fff; }
+  .save { background: #fff; color: #1e8fd6; border: 2px solid #1e8fd6; }
+  .book { background: #e63946; color: #fff; }
+  .note { font-size: 12px; color: #5a6b7b; text-align: center; margin-top: 10px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>あなた専用の帰省チケット</h1>
+  <p class="lead">ご実家やお友達に、このチケットを送ってあげてください。<br>QRコードから、特別価格でご予約いただけます。</p>
+  <img id="ticket" alt="帰省チケット（QRコード付き）">
+  <a class="btn line" id="btnLine" href="#">LINEで送る</a>
+  <button class="btn share" id="btnShare" type="button" hidden>画像ごと送る（LINE・メールなど）</button>
+  <a class="btn save" id="btnSave" href="#" download="kisei-ticket.jpg">画像を保存する</a>
+  <a class="btn book" id="btnBook" href="#">自分も予約する</a>
+  <p class="note">画像を長押しでも保存できます。<br>お申し込みは2027年3月31日（水）まで。作業は4月15日までです。</p>
+</div>
+<script src="qrcode.js"></script>
+<script>
+(function () {
+  'use strict';
+  var EVLOG = 'https://script.google.com/macros/s/AKfycbyJF8nIuQ5vjsrftOO5L82dJ-RkIOf3nhbEb-iW7WjMNmL0KnBee3pHk3aIBdSKQqm1/exec';
+  var q = new URLSearchParams(location.search);
+  // 送った方の番号（K0001 など）。紹介料の ref とは別物
+  var u = String(q.get('u') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20);
+  var from = String(q.get('from') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20);
+  var base = location.origin + '/kisei/';
+  function link(f) { return base + '?from=' + f + (u ? '&u=' + encodeURIComponent(u) : ''); }
+  var LINK_QR = link('qr');      // 画像のQRから来た人
+  var LINK_LINE = link('line');  // LINEの文のリンクから来た人
+  var TEXT = '実家のエアコン、きれいにしない？\n帰省チケットで1台6,000円（2台目以降も同じ）\nトイレ掃除のプレゼント付き\nお申し込みは3月31日まで\n';
+
+  var vid = '';
+  try { vid = localStorage.getItem('evlog_vid') || ''; if (!vid) { vid = 'v-' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('evlog_vid', vid); } } catch (e) {}
+  function track(ev, note) {
+    try {
+      fetch(EVLOG, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, keepalive: true,
+        body: JSON.stringify({ test: 'kisei-ticket', page: 'kisei-t', event: ev, visitor: vid, source: (from ? 'from=' + from + '&' : '') + (u ? 'u=' + u : ''), note: note || '' }) });
+    } catch (e) {}
+  }
+  track('チケット画面を開いた');
+
+  // QRの白い枠（Canvaの型 1080x1920 の中の位置）
+  var BOX = { x: 637, y: 1321, s: 322 };
+  var img = new Image();
+  img.onload = function () {
+    var c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    var g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    var qr = qrcode(0, 'M'); qr.addData(LINK_QR); qr.make();
+    var n = qr.getModuleCount(), pad = 14, size = BOX.s - pad * 2, cell = size / n;
+    g.fillStyle = '#fff'; g.fillRect(BOX.x, BOX.y, BOX.s, BOX.s);
+    g.fillStyle = '#000';
+    for (var r = 0; r < n; r++) for (var col = 0; col < n; col++) if (qr.isDark(r, col)) {
+      g.fillRect(Math.floor(BOX.x + pad + col * cell), Math.floor(BOX.y + pad + r * cell), Math.ceil(cell), Math.ceil(cell));
+    }
+    if (u) { g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '24px sans-serif'; g.textAlign = 'right'; g.fillText('No.' + u, 1040, 1890); }
+    var url = c.toDataURL('image/jpeg', 0.9);
+    document.getElementById('ticket').src = url;
+    var save = document.getElementById('btnSave'); save.href = url; save.download = 'kisei-ticket' + (u ? '-' + u : '') + '.jpg';
+    save.addEventListener('click', function () { track('画像を保存'); });
+    c.toBlob(function (blob) {
+      var file = new File([blob], 'kisei-ticket.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        var b = document.getElementById('btnShare'); b.hidden = false;
+        b.addEventListener('click', function () {
+          track('画像ごと送る');
+          navigator.share({ files: [file], text: TEXT + LINK_LINE }).catch(function () {});
+        });
+      }
+    }, 'image/jpeg', 0.9);
+  };
+  img.src = 'ticket-base.jpg';
+
+  var line = document.getElementById('btnLine');
+  line.href = 'https://line.me/R/share?text=' + encodeURIComponent(TEXT + LINK_LINE);
+  line.addEventListener('click', function () { track('LINEで送る'); });
+  var book = document.getElementById('btnBook');
+  book.href = base + '?from=' + (from || 'ticket') + (u ? '&u=' + encodeURIComponent(u) : '');
+  book.addEventListener('click', function () { track('自分も予約する'); });
+})();
+</script>
+</body>
+</html>
