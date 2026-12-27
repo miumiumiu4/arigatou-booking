@@ -396,9 +396,9 @@
         <input id="f_introducer" name="introducer" autocomplete="off" placeholder="例：山田 太郎">
         <label for="f_coupon">クーポンコード <small>任意</small></label>
         <input id="f_coupon" name="coupon" autocomplete="off">
-        <label for="ref_code">紹介コード <small>任意・ご家族やお知り合いから紹介された方</small></label>
-        <input id="ref_code" name="ref_code" placeholder="例：R0929-311" autocomplete="off">
-        <div class="refnote" id="refnote" hidden>ご紹介ありがとうございます。紹介コードが入っています。</div>
+        <!-- 帰省チケットのページは紹介料の対象外なので、紹介コード欄は出さない（12/28 さとぴー「紹介コード欄を消して」）。中のしくみのために空の欄だけ残す -->
+        <input type="hidden" id="ref_code" name="ref_code" value="">
+        <div class="refnote" id="refnote" hidden></div>
         <div class="ng" id="formMsg" hidden></div>
         <p class="note" style="margin-top:16px">「この内容で予約する」を押すと、<a href="https://arigatou-booking.pages.dev/privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したものとみなします。</p>
         <div class="kisei-deadline" style="background:#c92a2a;color:#fff;border-radius:12px;padding:12px;margin:14px 0 0;text-align:center;font-weight:900;line-height:1.5"><span style="font-size:22px">お申し込みは 3月31日（水）まで</span><br><span style="font-size:13px;font-weight:700">2027年3月31日 23:59で受付を終了します</span></div>
@@ -779,6 +779,8 @@
   // 紹介リンクで前の予約ページを開いた方が、あとでホームページからこのページに来ても紹介コードが残る）
   var refFromUrl = (function () {
     // _sref＝古い住所（miumiumiu4.github.io）で覚えていた紹介コード。転送ページが渡す（置き場所が別の住所になったため）
+    // 帰省チケットのページでは紹介コードを使わない（12/28 さとぴー）。URLの ref もブラウザに残った紹介コードも読まず、書きもしない
+    return '';
     var KEY = 'arigatou_ref', DAYS = 90, code = String(cfg.ref || new URLSearchParams(location.search).get('_sref') || '').trim().slice(0, 30);
     try {
       if (code) localStorage.setItem(KEY, JSON.stringify({ code: code, at: Date.now() }));
