@@ -363,7 +363,7 @@
               <optgroup label="その他"><option>その他（備考にご記入ください）</option></optgroup>
             </select></div>
         </div>
-        <label for="f_address">ご住所 <small>必須</small></label><input type="text" id="f_address" name="address" autocomplete="off">
+        <label for="f_address">ご住所 <small>必須・郵便番号から途中まで入ります。番地・建物名・部屋番号を続けてご記入ください</small></label><input type="text" id="f_address" name="address" autocomplete="off">
         <label>お住まいのタイプ <small>必須</small></label>
         <div class="radios" id="housing"><label><input type="radio" name="housing" value="戸建て">戸建て</label><label><input type="radio" name="housing" value="マンション・アパート">マンション・アパート</label><label><input type="radio" name="housing" value="その他（店舗・事務所など）">その他（店舗・事務所など）</label></div>
         <div class="dateblk">
@@ -814,7 +814,7 @@
     var z = zipNorm($('f_zip').value);
     if (z.length < 7) zipState = { st: z.length ? 0 : -1, city: '', bath: false };
     else if (!zipData) { zipState = { st: -3, city: '', bath: false }; loadZip(); }
-    else { var c = zipCity(z.slice(0, 7)); zipState = c ? { st: c[1], city: c[0], bath: c[2] === 1 } : { st: 9, city: '', bath: false }; }
+    else { var c = zipCity(z.slice(0, 7)); zipState = c ? { st: c[1], city: c[0], bath: c[2] === 1 } : { st: 9, city: '', bath: false }; if (c) fillAddress(z.slice(0, 7), c[0]); }
     showZip();
   }
   function showZip() {
@@ -833,6 +833,22 @@
     var bb = $('bathBox'), on = zipState.bath && (s === 1 || s === 2);
     if (bb.hidden === on) { bb.hidden = !on; if (!on) document.querySelectorAll('.bathopt:checked').forEach(function (c) { c.checked = false; }); applyBathDate(); }
     renderEst();
+  }
+  // 郵便番号から住所を途中まで入れる（12/28 さとぴー）。ページ内の郵便データ（zip/上3けた.json）だけで引き、外へは何も送らない
+  var addrAuto = '', townCache = {};
+  var AREA_OF = { '東京都': '東京', '神奈川県': '神奈川', '埼玉県': '埼玉', '千葉県': '千葉', '愛知県': '愛知', '岐阜県': '岐阜', '大阪府': '大阪', '兵庫県': '兵庫', '和歌山県': '和歌山', '福岡県': '福岡', '佐賀県': '佐賀', '熊本県': '熊本', '宮城県': '宮城' };
+  function fillAddress(z, city) {
+    var put = function (town) {
+      if (zipNorm($('f_zip').value).slice(0, 7) !== z) return;
+      var a = $('f_address'), v = city + (town || '');
+      if (!a.value.trim() || a.value === addrAuto) { a.value = v; addrAuto = v; }
+      var ar = $('f_area'), pref = (city.match(/^.+?[都道府県]/) || [''])[0];
+      if (!ar.value) ar.value = AREA_OF[pref] || (pref ? 'その他（備考にご記入ください）' : '');
+    };
+    var k = z.slice(0, 3);
+    if (townCache[k]) return put(townCache[k][z.slice(3)]);
+    fetch('zip/' + k + '.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (d) { townCache[k] = d; put(d[z.slice(3)]); }).catch(function () { put(''); });
   }
   function bathChosen() { return !!document.querySelector('.bathopt:checked'); }
   // お風呂・キッチンを選んだら作業日は2/1以降だけ（12/28 さとぴー「お風呂の予約は2月からね」）
