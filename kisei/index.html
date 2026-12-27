@@ -341,6 +341,9 @@
         <div class="est"><b>概算金額</b><div class="v">¥<span id="e_total">8,900</span><small> 円（税込・駐車場代別）</small></div><div class="disc" id="e_disc" hidden></div></div>
 
         <h3 style="margin-top:20px">2. ご予約情報を入力する</h3>
+        <label for="f_zip">郵便番号 <small>必須・伺える地域かすぐにわかります</small></label><input type="text" id="f_zip" name="zip" inputmode="numeric" autocomplete="off" placeholder="例：2200004" maxlength="8">
+        <p class="zipmsg" id="zipMsg" role="status" aria-live="polite" hidden></p>
+        <label class="zipfee" id="zipFeeRow" hidden><input type="checkbox" id="f_zipFee">出張費5,000円（税込）がかかる形で予約します</label>
         <div class="g2">
           <div><label for="f_name">お名前 <small>必須</small></label><input type="text" id="f_name" name="name" autocomplete="off"></div>
           <div><label for="f_phone">電話番号 <small>必須</small></label><input type="tel" id="f_phone" name="phone" autocomplete="off"></div>
@@ -359,10 +362,7 @@
               <optgroup label="東北"><option>宮城</option></optgroup>
               <optgroup label="その他"><option>その他（備考にご記入ください）</option></optgroup>
             </select></div>
-          <div><label for="f_zip">郵便番号 <small>必須</small></label><input type="text" id="f_zip" name="zip" inputmode="numeric" autocomplete="off" placeholder="例：2200004" maxlength="8"></div>
         </div>
-        <p class="zipmsg" id="zipMsg" role="status" aria-live="polite" hidden></p>
-        <label class="zipfee" id="zipFeeRow" hidden><input type="checkbox" id="f_zipFee">出張費5,000円（税込）がかかる形で予約します</label>
         <label for="f_address">ご住所 <small>必須</small></label><input type="text" id="f_address" name="address" autocomplete="off">
         <label>お住まいのタイプ <small>必須</small></label>
         <div class="radios" id="housing"><label><input type="radio" name="housing" value="戸建て">戸建て</label><label><input type="radio" name="housing" value="マンション・アパート">マンション・アパート</label><label><input type="radio" name="housing" value="その他（店舗・事務所など）">その他（店舗・事務所など）</label></div>
@@ -435,6 +435,8 @@
         <textarea id="f_note" name="note" placeholder="設置場所、メーカー、気になる症状、10年以上の機種かどうか、その他のお掃除のご相談内容 など"></textarea>
         <label for="f_introducer">このチケットを紹介してくれた方のお名前 <small>任意・分かればで大丈夫です</small></label>
         <input id="f_introducer" name="introducer" autocomplete="off" placeholder="例：山田 太郎">
+        <label for="f_hagakiNo">ハガキのお客様番号 <small>任意・ハガキのお名前の上に「K0001」のように印刷されています</small></label>
+        <input type="text" id="f_hagakiNo" name="hagaki_no" autocomplete="off" placeholder="例：K0001" maxlength="10">
         <label for="f_coupon">クーポンコード <small>任意</small></label>
         <input id="f_coupon" name="coupon" autocomplete="off">
         <!-- 帰省チケットのページは紹介料の対象外なので、紹介コード欄は出さない（12/28 さとぴー「紹介コード欄を消して」）。中のしくみのために空の欄だけ残す -->
@@ -671,8 +673,10 @@
     Object.keys(NORMAL).forEach(function (k) { if (k !== 'unit') t += (st[k] || 0) * NORMAL[k]; });
     t -= tenkaseDiscount();
     t -= lateDiscount();
-    return t + extrasTotal();
+    return t + extrasTotal() + tripFee();
   }
+  // 担当エリア外の出張費5,000円（税込）も概算に入れる（12/28 さとぴー「足す」）
+  function tripFee() { return (typeof zipState !== 'undefined' && zipState && zipState.st === 2) ? 5000 : 0; }
   // 天カセは2台目から1台につき1,000円引き（11/9 オーナー）
   function tenkaseDiscount() { return Math.max(0, st.tenkase - 1) * 1000; }
   // 画面に割引の中身を出す（送信後の確認メールの「台数割引 1台○円」と同じ計算。12/25 さとぴー「2台にしても割引が反映されていない」）
@@ -827,7 +831,8 @@
     if (kiseiOpen() && !sb.matches('[data-busy]')) { sb.disabled = s === 3; sb.textContent = s === 3 ? 'この地域はまだ伺えません' : 'この内容で予約する'; }
     // お風呂・キッチンは対応地域だけ（地域の外にしたら選んだ分も外す）
     var bb = $('bathBox'), on = zipState.bath && (s === 1 || s === 2);
-    if (bb.hidden === on) { bb.hidden = !on; if (!on) document.querySelectorAll('.bathopt:checked').forEach(function (c) { c.checked = false; }); applyBathDate(); renderEst(); }
+    if (bb.hidden === on) { bb.hidden = !on; if (!on) document.querySelectorAll('.bathopt:checked').forEach(function (c) { c.checked = false; }); applyBathDate(); }
+    renderEst();
   }
   function bathChosen() { return !!document.querySelector('.bathopt:checked'); }
   // お風呂・キッチンを選んだら作業日は2/1以降だけ（12/28 さとぴー「お風呂の予約は2月からね」）
@@ -972,10 +977,14 @@
     if (st.tenkase) add.push('【天カセ】' + st.tenkase + '台（対応地域の確認が要ります）');
     if (extras.length) add.push('【その他のお掃除】' + extras.join('、') + (bathChosen() ? '（お風呂・キッチンは2月以降の先行予約）' : ''));
     if (zipState.st === 1) add.push('【郵便番号の判定】担当エリア内（' + zipState.city + '）');
-    else if (zipState.st === 2) add.push('【郵便番号の判定】担当エリア外・出張費5,000円（税込）に同意（' + zipState.city + '）※出張費は概算金額に入っていません');
+    else if (zipState.st === 2) add.push('【郵便番号の判定】担当エリア外・出張費5,000円（税込）に同意（' + zipState.city + '）※出張費は概算金額に入っています');
     else if (zipState.st === -2 || zipState.st === -3) add.push('【郵便番号の判定】読み込めず（担当が確認してください）');
     if ($('f_nominate').checked) add.push('【スタッフ指名（＋3,000円）】' + (data.nominate_name || '名前未記入'));
     if (data.coupon) add.push('【クーポンコード】' + data.coupon);
+    // ハガキのお客様番号は備考の1行だけで送る（12/28 さとぴー：誰のハガキからの予約かを知るため）
+    var hno = String(data.hagaki_no || '').normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+    delete data.hagaki_no;
+    if (hno) add.push('【ハガキのお客様番号】' + hno);
     var intro = (data.introducer || '').trim().replace(/\s+/g, ' ').slice(0, 40);
     delete data.introducer;
     add.unshift('【帰省チケット】' + (intro ? '紹介してくれた方：' + intro : '紹介者名なし') + (kiseiSender ? '／送った方の番号：' + kiseiSender : '') + (lateDiscount() ? '／15〜18時枠（総額から1,000円引き）' : ''));
@@ -1004,6 +1013,7 @@
     document.querySelectorAll('input[name=extra]:checked').forEach(function (c) { var nm = c.value.replace(/（.*）$/, ''); lines.push({ name: nm, amount: +c.dataset.price, items: [{ name: nm, qty: 1, unit: +c.dataset.price }] }); });
     if (tenkaseDiscount()) lines.push({ name: '天カセ2台目からの割引', amount: -tenkaseDiscount(), items: [{ name: '天カセ2台目からの割引', qty: st.tenkase - 1, unit: -1000 }] });
     if ($('f_nominate').checked) lines.push({ name: 'スタッフ指名', amount: 3000, items: [{ name: 'スタッフ指名', qty: 1, unit: 3000 }] });
+    if (tripFee()) lines.push({ name: '出張費（担当エリア外）', amount: tripFee(), items: [{ name: '出張費（担当エリア外）', qty: 1, unit: tripFee() }] });
     if (lateDiscount()) lines.push({ name: '15〜18時枠の割引', amount: -lateDiscount(), items: [{ name: '15〜18時枠の割引（帰省チケット）', qty: 1, unit: -lateDiscount() }] });
     Object.assign(data, {
       note: note,
