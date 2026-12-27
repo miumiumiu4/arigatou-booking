@@ -442,7 +442,7 @@
   var cfg = {};
   {
     var q = new URLSearchParams(location.search);
-    var keys = ['src', 'from', 'ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+    var keys = ['src', 'from', 'u', 'ref', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
     var parts = [];
     keys.forEach(function (k) { if (q.get(k)) parts.push(k + '=' + q.get(k)); });
     cfg = { test: q.get('test') || 'kisei-ticket', page: 'kisei', source: parts.join('&'), ref: q.get('ref') || '' };
@@ -614,6 +614,16 @@
   // 15〜18時の枠は総額から1,000円だけ引く（1台ごとではない・12/27 さとぴー訂正）
   function lateDiscount() { return ($('late') && $('late').checked && (st.units + st.tenkase) > 0) ? KISEI.late : 0; }
   function kiseiOpen() { return Date.now() <= new Date(KISEI.end).getTime(); }
+  // 帰省チケットを送った方の番号（メールのリンクの ?u=K0123）。家族に転送されても同じ番号が付くので、誰のチケットから来た予約か分かる。
+  // 紹介料の紹介コード（ref）とは別物（このページの紹介は紹介料の対象外・12/27 さとぴー）。90日このブラウザに覚えておく
+  var kiseiSender = (function () {
+    var KEY = 'arigatou_kisei_u', v = String(new URLSearchParams(location.search).get('u') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 20);
+    try {
+      if (v) localStorage.setItem(KEY, JSON.stringify({ u: v, at: Date.now() }));
+      else { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.u && Date.now() - o.at < 90 * 864e5) v = o.u; }
+    } catch (_) {}
+    return v;
+  })();
   function unitsAmount() { return st.units * unitPrice(st.units); }
   function total() {
     var t = unitsAmount();
@@ -856,7 +866,7 @@
     if (data.coupon) add.push('【クーポンコード】' + data.coupon);
     var intro = (data.introducer || '').trim().replace(/\s+/g, ' ').slice(0, 40);
     delete data.introducer;
-    add.unshift('【帰省チケット】' + (intro ? '紹介してくれた方：' + intro : '紹介者名なし') + (lateDiscount() ? '／15〜18時枠（総額から1,000円引き）' : ''));
+    add.unshift('【帰省チケット】' + (intro ? '紹介してくれた方：' + intro : '紹介者名なし') + (kiseiSender ? '／送った方の番号：' + kiseiSender : '') + (lateDiscount() ? '／15〜18時枠（総額から1,000円引き）' : ''));
     // 領収書の宛名は備考の1行で残す（予約サイトの GAS は凍結中で列を足せない。領収書の仕組み arigatou #65 がこの1行を読む）
     var rcpt = (data.receipt_name || '').trim().slice(0, 40);
     // 送る中身からは外し（備考の1行だけで送る）、この画面のチャットでは読めるように見えない形で残す
