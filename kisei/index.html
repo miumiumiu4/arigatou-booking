@@ -280,9 +280,11 @@
 
     <section class="panel bk" id="formPanel" hidden>
       <h2>帰省チケット ご予約フォーム</h2>
+      <div class="kisei-deadline" style="background:#c92a2a;color:#fff;border-radius:12px;padding:14px 12px;margin:0 0 12px;text-align:center;font-weight:900;line-height:1.5"><div style="font-size:15px">帰省チケットのお申し込み期限</div><div style="font-size:26px">2027年3月31日（水）まで</div><div style="font-size:13px;font-weight:700">作業日は4月15日（木）までの日でお選びください</div></div>
       <div class="kisei-box" style="background:#fff4e6;border:1px solid #f3c99a;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:14px;line-height:1.8">
         <b>🎁 帰省チケット専用の入り口です</b><br>
         ありがとうエアコンお掃除専門店をご利用いただいた方から紹介された方なら、どなたでも特別価格でご予約いただけます。<br>
+        <b>お申し込み期限</b>：2027年3月31日（水）23:59まで（このページはその後閉じます）<br>
         <b>作業できる期間</b>：2027年1月6日〜4月15日（4月16日以降の作業はご予約いただけません）<br>
         <b>お支払い</b>：作業当日。今お金がかかることはありません。
       </div>
@@ -399,6 +401,7 @@
         <div class="refnote" id="refnote" hidden>ご紹介ありがとうございます。紹介コードが入っています。</div>
         <div class="ng" id="formMsg" hidden></div>
         <p class="note" style="margin-top:16px">「この内容で予約する」を押すと、<a href="https://arigatou-booking.pages.dev/privacy/" target="_blank" rel="noopener">プライバシーポリシー</a>に同意したものとみなします。</p>
+        <div class="kisei-deadline" style="background:#c92a2a;color:#fff;border-radius:12px;padding:12px;margin:14px 0 0;text-align:center;font-weight:900;line-height:1.5"><span style="font-size:22px">お申し込みは 3月31日（水）まで</span><br><span style="font-size:13px;font-weight:700">2027年3月31日 23:59で受付を終了します</span></div>
         <div style="margin-top:8px"><button type="submit" class="btn primary wide">この内容で予約する</button></div>
         <p class="note">送信後、確認メールをお送りします。作業日はご予約から5営業日以内に担当者よりご連絡し確定します。ご希望日での対応が難しい場合は、1〜2日以内に日程再調整のご連絡をいたします。</p>
       </form>
@@ -459,7 +462,7 @@
     // A は前の聞き方（はい／いいえ）、B はすぐフォーム
     first: AB === 'A'
       ? (REPEAT ? 'またお会いできて嬉しいです。ありがとうございます。ご注文でよろしいですか？' : 'ご覧いただきありがとうございます。エアコンクリーニングのご予約でよろしいですか？')
-      : '帰省チケットのページへようこそ。下のフォームから、特別価格でエアコンクリーニングをご予約いただけます。',
+      : '帰省チケットのページへようこそ。下のフォームから、特別価格でエアコンクリーニングをご予約いただけます。お申し込みは3月31日までです。',
     yes: 'お手数をお掛けしますが、ご予約フォームへのご入力をお願いできますでしょうか？',
     no: 'ごゆっくりメニューをご覧ください。'
   };
@@ -606,7 +609,7 @@
   // ホームページ（料金表）と同じ台数割引（12/25 さとぴー「割引を残す」）
   // 壁掛け1台 8,900円／2台 16,800円（1台8,400円）／3台以上 1台8,000円。お掃除機能付きも1台に数え、加算は別。天カセは別の割引
   // 帰省チケット価格（12/27 さとぴー）：壁掛けは何台でも1台6,000円。お掃除機能付きの加算・オプション・天カセはいつもの値段
-  var KISEI = { unit: 6000, late: 1000, workFrom: '2027-01-06', workTo: '2027-04-15', end: '2027-04-15T23:59:59+09:00' };
+  var KISEI = { unit: 6000, late: 1000, workFrom: '2027-01-06', workTo: '2027-04-15', end: '2027-03-31T23:59:59+09:00' }; // お申し込みは3/31 23:59まで（12/27 さとぴー）。作業日は4/15まで
   function unitPrice(n) { return KISEI.unit; }
   // 15〜18時の枠は総額から1,000円だけ引く（1台ごとではない・12/27 さとぴー訂正）
   function lateDiscount() { return ($('late') && $('late').checked && (st.units + st.tenkase) > 0) ? KISEI.late : 0; }
@@ -670,7 +673,10 @@
     var sb = $('form').querySelector('button[type=submit]'); sb.disabled = false; sb.textContent = 'この内容で予約する';
     applyRef();
     if ($('late')) applyLate();
-    if (!kiseiOpen()) { sb.disabled = true; sb.textContent = '帰省チケットの受付は終了しました'; }
+    if (!kiseiOpen()) {
+      sb.disabled = true; sb.textContent = '帰省チケットの受付は終了しました';
+      document.querySelectorAll('.kisei-deadline').forEach(function (b) { b.innerHTML = '<span style="font-size:20px">帰省チケットの受付は終了しました</span><br><span style="font-size:13px;font-weight:700">お申し込み期限は2027年3月31日まででした。ありがとうございました。</span>'; });
+    }
     renderEst();
   }
   // メニューから来たときは、そのメニューに合わせて最初の状態を入れておく
@@ -777,7 +783,7 @@
     if (refFromUrl) { $('ref_code').value = refFromUrl; $('refnote').hidden = false; }
   }
   function formError() {
-    if (!kiseiOpen()) return { el: $('formMsg'), text: '帰省チケットの受付は終了しました。' };
+    if (!kiseiOpen()) return { el: $('formMsg'), text: '帰省チケットの受付は終了しました（お申し込み期限は2027年3月31日まででした）。' };
     var LABELS = { f_name: 'お名前', f_kana: 'ふりがな', f_phone: '電話番号', f_email: 'メールアドレス', f_area: 'エリア', f_address: 'ご住所', date1: '作業日第一希望' };
     for (var id in LABELS) {
       var el = $(id), v = (el.value || '').trim();
@@ -804,8 +810,12 @@
     return null;
   }
 
+  // 計測：入力を始めた人・送信ボタンを押した人を数える（帰省チケットの集計用。中身は送らない）
+  var kStarted = false;
+  $('form').addEventListener('input', function () { if (!kStarted) { kStarted = true; track('入力開始'); } });
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
+    track('送信ボタン');
     var bad = formError();
     if (bad) {
       $('formMsg').textContent = bad.text; $('formMsg').hidden = false;
