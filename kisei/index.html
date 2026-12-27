@@ -917,20 +917,19 @@
   });
   // 予約した方に、ご自身の紹介リンクを表示（紹介コード＝受付番号。いまの予約ページと同じ）
   function showShare(id, into) {
-    var url = location.origin + location.pathname + '?ref=' + encodeURIComponent(id);
-    var text = '【紹介リンク・PR】エアコンクリーニングはここに頼みました。予約はこちらから → ' + url;
+    // 帰省チケットのページは紹介料の対象ではない（12/27 さとぴー）。紹介コードは付けず、このページのリンクだけを渡す
+    var url = location.origin + location.pathname + '?from=shoukai';
+    var text = 'エアコンクリーニングの帰省チケットです。このページから特別価格で予約できます → ' + url;
     var box = document.createElement('div');
     box.className = 'share';
-    box.innerHTML = '<b>ご家族やお知り合いに紹介しませんか</b>'
-      + '<p>このリンクから予約した方の作業とお支払いが終わると、あなたに紹介料として通常価格の20%をお支払いします。</p>'
-      + '<div class="link"><input readonly value="' + esc(url) + '" aria-label="あなたの紹介リンク"><button type="button">コピー</button></div>'
-      + '<a class="line" href="https://line.me/R/share?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">LINEで送る</a>'
-      + '<p>あなたの紹介コード：<b style="display:inline">' + esc(id) + '</b></p>'
-      + '<p>SNSに載せるときは、紹介料が出ることがわかるよう「PR」と書いてください。</p>';
+    box.innerHTML = '<b>このページは、そのままご家族やお友達にも送れます</b>'
+      + '<p>エアコンクリーニングをしたい方がいたら、このリンクを送ってください。同じ特別価格でご予約いただけます（お申し込みは2027年3月31日まで）。</p>'
+      + '<div class="link"><input readonly value="' + esc(url) + '" aria-label="帰省チケットのリンク"><button type="button">コピー</button></div>'
+      + '<a class="line" href="https://line.me/R/share?text=' + encodeURIComponent(text) + '" target="_blank" rel="noopener">LINEで送る</a>';
     var tt = /^(R0000-|T)/.test(id) ? 'thanks-chat-test' : 'thanks-chat';
     box.querySelector('.line').addEventListener('click', function () { track('紹介LINE', id, tt); });
     box.querySelector('button').addEventListener('click', function (e) {
-      track('紹介コピー', id, tt); // だれが押したかは受付番号で分かる（11/10 三浦さん）
+      track('紹介コピー', id, tt);
       try { navigator.clipboard.writeText(url).then(function () { e.target.textContent = 'コピーしました'; }, function () { box.querySelector('input').select(); e.target.textContent = '選択しました'; }); }
       catch (_) { box.querySelector('input').select(); e.target.textContent = '選択しました'; }
     });
