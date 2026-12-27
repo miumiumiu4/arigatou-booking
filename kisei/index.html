@@ -831,7 +831,7 @@
     renderEst();
   }
   // 郵便番号から住所を途中まで入れる（12/28 さとぴー）。ページ内の郵便データ（zip/上3けた.json）だけで引き、外へは何も送らない
-  var addrAuto = '', townCache = {};
+  var addrAuto = '', areaAuto = '', townCache = {};
   var AREA_OF = { '東京都': '東京', '神奈川県': '神奈川', '埼玉県': '埼玉', '千葉県': '千葉', '愛知県': '愛知', '岐阜県': '岐阜', '大阪府': '大阪', '兵庫県': '兵庫', '和歌山県': '和歌山', '福岡県': '福岡', '佐賀県': '佐賀', '熊本県': '熊本', '宮城県': '宮城' };
   function fillAddress(z, city) {
     var put = function (town) {
@@ -839,7 +839,7 @@
       var a = $('f_address'), v = city + (town || '');
       if (!a.value.trim() || a.value === addrAuto) { a.value = v; addrAuto = v; }
       var ar = $('f_area'), pref = (city.match(/^.+?[都道府県]/) || [''])[0];
-      if (!ar.value) ar.value = AREA_OF[pref] || (pref ? 'その他（備考にご記入ください）' : '');
+      if (!ar.value || ar.value === areaAuto) { ar.value = AREA_OF[pref] || (pref ? 'その他（備考にご記入ください）' : ''); areaAuto = ar.value; }
     };
     var k = z.slice(0, 3);
     if (townCache[k]) return put(townCache[k][z.slice(3)]);
