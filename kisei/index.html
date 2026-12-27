@@ -812,6 +812,18 @@
 
   // 計測：入力を始めた人・送信ボタンを押した人を数える（帰省チケットの集計用。中身は送らない）
   var kStarted = false;
+  // 計測：ページのどこまで見たか（上の期限表示・下の期限表示＝予約ボタンのすぐ上）。1回の表示で1回だけ数える
+  try {
+    var seen = {};
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var k = e.target.getAttribute('data-k'); if (!k || seen[k]) return; seen[k] = true;
+      track(k === 'top' ? '期限表示（上）を見た' : '予約ボタン付近まで見た');
+    }); }, { threshold: 0.6 });
+    var dl = document.querySelectorAll('.kisei-deadline');
+    if (dl[0]) { dl[0].setAttribute('data-k', 'top'); io.observe(dl[0]); }
+    if (dl[1]) { dl[1].setAttribute('data-k', 'bottom'); io.observe(dl[1]); }
+  } catch (e) {}
   $('form').addEventListener('input', function () { if (!kStarted) { kStarted = true; track('入力開始'); } });
   $('form').addEventListener('submit', function (e) {
     e.preventDefault();
