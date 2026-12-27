@@ -640,6 +640,9 @@
     var parts = [], amt = 0, up = unitPrice(st.units);
     if (st.units && up < NORMAL.unit) { var d = (NORMAL.unit - up) * st.units; amt += d; parts.push('帰省チケット価格で' + yen(d) + '円お得（1台' + yen(up) + '円×' + st.units + '台）'); }
     if (lateDiscount()) { amt += lateDiscount(); parts.push('15〜18時の枠で1,000円お得'); }
+    // 3点セットは別々に頼むより1台2,500円お得（表示だけ。請求額は変えない。12/28 さとぴー「その2500円分もお得の金額に足した方がいい」）
+    var sd = (NORMAL.coat + NORMAL.outdoor + NORMAL.drain - NORMAL.set3) * (st.set3 || 0);
+    if (sd > 0) { amt += sd; parts.push('3点セットで' + yen(sd) + '円お得（1台' + yen(sd / st.set3) + '円×' + st.set3 + '台）'); }
     var td = tenkaseDiscount();
     if (td) { amt += td; parts.push('天カセ2台目からの割引で' + yen(td) + '円お得'); }
     return { amt: amt, text: parts.join('／') };
