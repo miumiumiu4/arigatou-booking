@@ -185,6 +185,10 @@ const R = [
   ['<small> 円（税込・駐車場代別）</small></div></div>\n\n        <h3 style="margin-top:20px">2. ご予約情報を入力する</h3>', '<small> 円（税込・駐車場代別）</small></div></div>\n        <div class="worktime" id="workTime" hidden></div>\n\n        <h3 style="margin-top:20px">2. ご予約情報を入力する</h3>', 1],
   ['<input type="text" id="f_address" name="address" autocomplete="off">', '<input type="text" id="f_address" name="address" autocomplete="off" placeholder="番地・建物名・部屋番号まで">', 1],
   ['<p class="note">※ご希望日での対応が難しい場合は、ご予約から48時間以内に、別の日程をご相談するご連絡をいたします。</p>', '<p class="note datenote">※ご希望日での対応が難しい場合は、ご予約から48時間以内に、別の日程をご相談するご連絡をいたします。</p>\n        <div class="fx17faq" id="fx17faq" hidden></div>', 1],
+  // ---- 12/28 指示箱35番：3点セットは 7,000円（さとぴー確定）。テスト版だけ直す（本番 welcome/ は 7,500円のまま・直すかは別に決める） ----
+  ['7,500円/台（別々に頼むより2,000円お得）', '7,000円/台（別々に頼むより2,500円お得）', 1],
+  ['set3: 7500, coat: 3000', 'set3: 7000, coat: 3000', 1],
+  ["1台', amount: 7500 }", "1台', amount: 7000 }", 1],
 ];
 
 let out = src;
